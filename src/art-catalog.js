@@ -289,6 +289,22 @@ export const catalog = {
       1536,
       1024
     ],
+    "story/endings/potato_v001": [
+      1122,
+      1402
+    ],
+    "story/endings/pigeon_v001": [
+      1122,
+      1402
+    ],
+    "story/endings/duck_v002": [
+      1122,
+      1402
+    ],
+    "story/endings/rabbit_v001": [
+      1122,
+      1402
+    ],
     "props/no_flying_v001": [
       1199,
       1312

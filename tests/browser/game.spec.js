@@ -41,6 +41,8 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
   }
   await expect(page.locator('#result-title')).toHaveText('구름 정거장 완료!');
   await page.locator('#unlock-show').click();await expect(page.locator('#unlock-panel>div')).toHaveCount(4);
+  await expect(page.locator('#result-ending')).toContainText('도장 3/5');
+  await expect(page.locator('#unlock-panel')).toBeInViewport({ratio:1});
   await page.screenshot({path:'test-results/integrated-unlock-320.png'});
   await expect(page.locator('#next')).toBeVisible();
   await page.locator('#next').click();
@@ -49,6 +51,7 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
   await page.reload();await expect(page.locator('[data-stage="1"]')).toBeEnabled();
   for (const id of ['potato','pigeon','duck','rabbit']) await expect(page.locator(`[data-character="${id}"]`)).toBeEnabled();
   await page.locator('#start').click();
+  await expect(page.locator('#lobby')).toBeHidden();
   const dimensions=await page.evaluate(()=>({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,control:document.querySelector('#right').getBoundingClientRect().bottom}));
   expect(dimensions.sw).toBeLessThanOrEqual(dimensions.w);expect(dimensions.sh).toBeLessThanOrEqual(dimensions.h);expect(dimensions.control).toBeLessThan(dimensions.h);
   await expect(page.locator('#left')).toBeEnabled({timeout:5000});
@@ -56,7 +59,9 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
 });
 
 test('tab background policy pauses until explicit resume', async ({page})=>{
-  await page.goto('/');await page.locator('#start').click();await expect(page.locator('#left')).toBeEnabled({timeout:5000});
+  await page.goto('/');await page.locator('#start').click();
+  await expect(page.locator('#lobby')).toBeHidden();
+  await expect(page.locator('#left')).toBeEnabled({timeout:5000});
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
   await expect(page.locator('#paused')).toBeVisible();const timer=await page.locator('#timer').textContent();await page.waitForTimeout(500);expect(await page.locator('#timer').textContent()).toBe(timer);
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});

@@ -1,8 +1,10 @@
-# 먼저 가세요 · AFTER YOU v0.10.3
+# 먼저 가세요 · AFTER YOU v0.11.0
 
-[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.10.3.zip) · [소스와 배포 파일](downloads/README.md)
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.11.0.zip) · [소스와 배포 파일](downloads/README.md)
 
 CARZERO STUDIO의 모바일 구름다리 코미디 게임입니다. 안전한 발판을 기억하고 다른 참가자의 움직임을 살펴보세요. 6번째 안전 발판에 먼저 도착하면 기억 쪽지나 눈치 안경을 받습니다. 추락하면 구름 회수반이 한 구간 아래로 데려다줍니다.
+
+감자, 비둘기, 오리, 토끼로 소원을 빌어 보세요. 같은 참가자로 구간을 5번 완주하면 답장이 도착합니다. 연습과 온라인, 같은 구간 재도전도 도장에 포함됩니다. 25구간 이상을 완주하면 바로 답장이 옵니다. 완주 화면이나 타이틀의 **엔딩 수첩**에서 열어 보세요. 도장과 열어 본 답장은 이 기기의 브라우저에 저장됩니다.
 
 타이틀이 열리면 배경 음악을 재생합니다. 브라우저에서 자동 재생을 제한하면 타이틀의 **음악 재생**을 누르세요. **설정 → 배경 음악**을 꺼 둔 기기에서는 소리 설정을 그대로 유지합니다.
 

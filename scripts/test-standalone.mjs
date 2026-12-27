@@ -16,6 +16,9 @@ try {
   await page.clock.install();
   await page.evaluate(() => { Math.random = () => 0; });
   await page.setContent(html);
+  await page.locator('#endings-open').click();
+  assert.equal(await page.locator('[data-ending]:disabled').count(), 4);
+  await page.locator('#album-close').click();
   await page.locator('#leaderboard-open').click();
   assert(await page.locator('#online-open').isDisabled());
   assert(await page.locator('#personal-empty').isVisible());

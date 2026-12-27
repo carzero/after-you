@@ -16,6 +16,9 @@ test('independent browsers submit server-validated records and see the same shar
       if(interrupt){await expect(page.locator('#network-retry')).toBeVisible();await expect(page.locator('#next')).toBeDisabled();await page.locator('#network-retry').click();}
       await expect(page.locator('#online-result')).toContainText('최고 8층 기록 확인');
       await expect(page.locator('#next')).toBeEnabled();
+      // Retrying the same server checkpoint must not award a second local stamp.
+      await expect(page.locator('#result-ending')).toContainText('도장 1/5');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('after-you.save.v1')).stamps.potato)).toBe(1);
     }
     await win(a,'구름감자',true);await win(b,'구름비둘기');
     await a.locator('#result-leaderboard').click();await expect(a.locator('#rankings li')).toHaveCount(2);

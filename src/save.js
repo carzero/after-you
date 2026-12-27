@@ -1,12 +1,14 @@
 import { floorsBefore, stageConfig } from './progression.js';
+import { endingProgress, stampWin } from './endings.js';
 
 export const SAVE_KEY = 'after-you.save.v1';
-export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
+export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
 export function loadSave(storage) {
   try {
     const raw = JSON.parse(storage.getItem(SAVE_KEY));
     if (!raw || raw.version !== 1) return defaults();
     const save = defaults();
+    Object.assign(save, endingProgress(raw));
     save.unlockedStage = Number.isInteger(raw.unlockedStage) ? Math.max(0, Math.min(2, raw.unlockedStage)) : 0;
     save.chapterComplete = raw.chapterComplete === true;
     save.theme = ['auto','ch01','ch02','ch03','ch04','ch05'].includes(raw.theme) ? raw.theme : 'auto';
@@ -24,7 +26,8 @@ export function loadSave(storage) {
 export function storeSave(storage, save) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch { return false; }
 }
-export function recordWin(save, stage, ms) {
+export function recordWin(save, stage, ms, character) {
+  stampWin(save, character, stage);
   save.unlockedStage = Math.max(save.unlockedStage, Math.min(2, stage + 1));
   if (stage === 2) save.chapterComplete = true;
   save.best[stage] = Math.min(save.best[stage] ?? Infinity, ms);

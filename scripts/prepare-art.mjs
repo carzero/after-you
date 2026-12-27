@@ -9,6 +9,7 @@ const key=file=>file.replace(/^assets\//,'').replace(/^ui-kit\/art\//,'ui/').rep
 const extra=['after_you','inspect','relief'];
 const common=['rescue/cushion_v01','rescue/cushion_front_v01','rescue/box_v01','rescue/box_front_v01','rescue/worker_v01','vfx/takeoff_v01','vfx/landing_v01','vfx/rescue_v01','props/no_flying_v001','branding/app_icon','staff/guide'];
 const selected=new Set(common.map(p=>'assets/'+p+'.png'));
+for(const entry of manifest)if(entry.file.startsWith('assets/story/endings/'))selected.add(entry.file);
 for(const[id,poses]of Object.entries(map.characters)){for(const file of Object.values(poses))selected.add(file);for(const pose of extra)selected.add(`assets/characters/${id}/${pose}.png`);}
 for(const layers of Object.values(map.chapters))for(const[role,file]of Object.entries(layers))if(role!=='entry')selected.add(file);
 for(const id of ['title','invitation','stamp','potato','pigeon','duck','rabbit'])selected.add(`ui-kit/art/${id}.png`);
@@ -18,9 +19,10 @@ for(const entry of manifest){
  if(crypto.createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw Error(`Source hash mismatch: ${entry.file}`);
  if(!selected.has(entry.file))continue;
  const id=key(entry.file),target=new URL(id+'.webp',out);sizes[id]=[entry.width,entry.height];
- const width=/\/sky$/.test(id)?768:/^ui\/(potato|pigeon|duck|rabbit)$/.test(id)?256:/\/(tile|crack|collapse)$/.test(id)?320:512;
+ const ending=id.startsWith('story/endings/');
+ const width=ending?800:/\/sky$/.test(id)?768:/^ui\/(potato|pigeon|duck|rabbit)$/.test(id)?256:/\/(tile|crack|collapse)$/.test(id)?320:512;
  await fs.mkdir(path.dirname(target.pathname),{recursive:true});
- const info=await sharp(bytes).resize({width,withoutEnlargement:true}).webp({quality:86,alphaQuality:100}).toFile(target.pathname);total+=info.size;count++;
+ const info=await sharp(bytes).resize({width,withoutEnlargement:true}).webp({quality:ending?87:86,alphaQuality:100}).toFile(target.pathname);total+=info.size;count++;
 }
 if(count!==selected.size)throw Error('Some selected image paths were absent from manifest');
 const icons=JSON.parse(await fs.readFile(new URL('ui-kit/manifest.json',root)));

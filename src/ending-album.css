@@ -1,0 +1,118 @@
+/* Station post office */
+.lobby-links{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;margin-top:3px}
+.lobby-links::after{content:'';height:14px;width:1px;background:#deceba;position:absolute;left:50%}
+.title-actions .lobby-links .text-button{display:flex;align-items:center;justify-content:center;font-size:12px;padding:0;color:#6f5848;white-space:nowrap}
+#endings-open{color:#873227;font-weight:700}
+#endings-open b{margin-left:5px;font-variant-numeric:tabular-nums}
+#endings-open.unread::after{content:'';width:7px;height:7px;border-radius:50%;background:#d14f2d;margin:-10px 0 0 4px}
+#result-ending{display:flex;min-height:46px;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;
+  background:#f8edda;color:#864030;border:1px dashed #c19a75;border-radius:8px;width:100%;padding:6px 3px}
+#result-ending>.ui-icon{width:16px}
+#result-ending.new-wish,#letter-open{background:#9c3929;color:#fffaf0;border:1px solid #842e23;box-shadow:0 3px #792d23}
+.wish-marks{display:inline-flex;gap:3px}
+.wish-marks i{display:grid;width:13px;height:13px;border-radius:50%;place-items:center;border:1px dashed #ad8d6b;background:#fff8ef}
+.wish-marks i.inked{color:#fff7ce;border:none;background:#a63d2b}
+.wish-marks i .ui-icon{width:10px;height:10px;fill:currentColor}
+#ending-album{
+  --ink:#852e21;--post-green:#386657;--line:#dfcaab;
+  background:repeating-linear-gradient(120deg,#a54131 0 13px,#fffaf0 13px 22px,#507b69 22px 35px,#fffaf0 35px 44px) top/100% 6px no-repeat,#fff8e9;
+  color:#422f26;width:min(405px,calc(100vw - 24px));max-width:none;
+  border-radius:19px;border:3px solid #fffcf3;box-shadow:0 16px 55px #1c271d5e;
+  padding:22px 20px 12px;text-align:center;word-break:keep-all;overscroll-behavior:contain
+}
+#ending-album::backdrop{background:#38291980;backdrop-filter:blur(6px)}
+.album-heading{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:4px}
+.post-label{font-weight:800;color:#986646;font-size:10px;letter-spacing:1.9px}
+.album-heading h2{display:flex;align-items:center;gap:9px;font-size:24px;color:var(--ink);margin:5px 0 0;letter-spacing:-1px}
+.album-total{letter-spacing:1px;font-size:12px;border:1px solid #d8b39b;border-radius:6px;padding:4px 7px;background:#f6e6d5}
+#album-close{color:var(--ink);border-color:#e7d5c1}
+.album-note{font-size:13px;line-height:1.65;text-align:left;color:#694f3e;margin:12px 0 16px;border-bottom:1px dashed #d7b999;padding-bottom:14px}
+.full-album{color:var(--post-green)}
+.full-album b{margin-right:6px}
+.full-album .ui-icon{width:16px;color:#b56820;fill:#ffd681}
+.wish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+[data-ending=potato],[data-recipient=potato]{--tint:#f8dfb0}
+[data-ending=pigeon],[data-recipient=pigeon]{--tint:#cde0de}
+[data-ending=duck],[data-recipient=duck]{--tint:#f9d2bd}
+[data-ending=rabbit],[data-recipient=rabbit]{--tint:#dce2b8}
+.wish-card{color:#523929;background:#fffdf5;border:1px solid var(--line);border-radius:11px;
+  padding:5px 5px 9px;font-size:14px;box-shadow:0 3px 0 #efdec5;min-width:0}
+.wish-card:disabled{opacity:1}
+.wish-card:enabled{border-color:#9caf8c;box-shadow:0 3px 0 #c9d0b7}
+.wish-card:enabled:hover{border-color:var(--post-green)}
+.wish-face{display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 61%,#fffdf373 0 37%,transparent 38%),var(--tint);
+  border-radius:7px;margin-bottom:9px;overflow:hidden;height:clamp(88px,15dvh,130px)}
+.wish-face img{position:absolute;bottom:1%;width:84%;height:90%;filter:drop-shadow(0 3px 1px #60391620)}
+.wish-number{position:absolute;top:7px;left:7px;color:#684f3b;font-size:10px;font-weight:bold;letter-spacing:.6px}
+.wish-seal{position:absolute;right:5px;bottom:5px;background:var(--post-green);color:#fff8dc;
+  width:25px;height:25px;border-radius:50%;display:grid;place-items:center;transform:rotate(-10deg)}
+.wish-card:disabled .wish-seal{color:#79593b;background:#fff9e9}
+.wish-seal .ui-icon{width:15px;height:15px}
+.wish-state{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;min-height:23px;margin-top:4px;color:var(--post-green);font-weight:700}
+.wish-state.new-wish{color:#aa3927}
+.wish-state .ui-icon{width:14px;height:14px}
+.wish-card:disabled .wish-state{font-size:10px;color:#73583b}
+#ending-album .album-foot{color:#765943;font-size:11px;line-height:1.5;margin:16px 0 4px}
+.wish-letter{margin:30px 0 20px;position:relative;isolation:isolate;background:#deba83;border-radius:9px;padding:0 13px}
+.wish-stationery{position:relative;top:-13px;padding:15px 12px 75px;border:1px solid var(--line);border-radius:7px;
+  background:linear-gradient(#fffcf4 0 62%,#fffcf4aa),repeating-linear-gradient(#fff7e3 0 23px,#ceaf87 23px 24px);
+  box-shadow:0 2px 10px #9b694640}
+.wish-stationery img{width:clamp(72px,17dvh,126px);height:clamp(72px,17dvh,126px);background:var(--tint);border-radius:50%;margin-bottom:14px}
+.wish-stationery .post-label{font-size:12px}
+.wish-stationery blockquote{font-weight:bold;margin:11px 0 0;line-height:1.6;text-wrap:balance;font-size:17px}
+.wish-envelope{display:grid;place-items:center;position:absolute;bottom:0;left:0;width:100%;height:91px;border-radius:0 0 9px 9px;
+  background:linear-gradient(to top right,#edd09c 49.6%,transparent 50%) left/51% 100% no-repeat,linear-gradient(to top left,#edd09c 49.6%,transparent 50%) right/51% 100% no-repeat}
+.wish-envelope::before{content:'';position:absolute;inset:0;background:#f7dfb1;clip-path:polygon(0 100%,50% 27%,100% 100%);border-radius:inherit}
+.wish-envelope .ui-icon{position:relative;color:#ffefd6;background:#a94430;border:4px double #ffdbaa;border-radius:50%;width:49px;height:49px;transform:rotate(-12deg);padding:8px;box-shadow:0 3px 3px #76492440}
+#album-back{font-size:13px;color:var(--post-green);font-weight:700;min-height:44px;background:transparent;margin-top:9px}
+#album-back .ui-icon{width:16px}
+.ending-art{display:block;margin:17px auto 0;width:min(95%,calc((100dvh - 325px)*.8));min-width:150px;
+  aspect-ratio:4/5;object-fit:contain;box-shadow:0 3px 12px #965d342b;background:white;border:5px solid white;border-radius:5px}
+.ending-page h3{color:var(--ink);font-size:21px;margin:17px 0 7px;letter-spacing:-.5px}
+.ending-page p{font-size:13px;line-height:1.65;color:#664e3b;margin:0;text-wrap:pretty}
+.ending-page blockquote{font-size:15px;line-height:1.4;font-weight:700;color:var(--post-green);padding:12px 0 0;border-top:1px dashed #ceb499;margin:13px 0 0}
+@media (prefers-reduced-motion:no-preference) {
+  .ending-page,.wish-letter{animation:mail-arrive .32s ease-out}
+  @keyframes mail-arrive{from{opacity:.3;transform:translateY(8px)}}
+}
+@media (max-width:360px),(max-height:660px) {
+  #ending-album{padding:14px 12px 6px}
+  .album-note{font-size:12px;margin:7px 0 11px;padding-bottom:9px}
+  .album-heading h2{font-size:20px}
+  .wish-grid{gap:10px}
+  .wish-card{padding:4px 4px 6px;font-size:13px}
+  .wish-face{margin-bottom:6px}
+  .wish-state{gap:4px;margin-top:1px}
+  .wish-marks{gap:2px}
+  .wish-marks i{width:11px;height:11px}
+  #result-ending{font-size:11px;gap:4px}
+  .ending-art{margin-top:10px;width:min(89%,calc((100dvh - 295px)*.8))}
+  .ending-page h3{font-size:18px;margin-top:10px}
+  .ending-page p{font-size:12px}
+  .ending-page blockquote{font-size:14px;margin-top:8px;padding-top:8px}
+  .title-actions .lobby-links .text-button{font-size:11px}
+}
+
+@media (min-width:550px) and (max-height:510px) {
+  #ending-album{width:min(660px,calc(100vw - 24px));padding:10px 14px 5px}
+  .album-heading h2{margin:0}
+  .album-heading .post-label{display:none}
+  .album-note{margin:0 0 6px;padding-bottom:6px;text-align:center;font-size:11px}
+  .album-note br{display:none}
+  .wish-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .wish-face{height:clamp(75px,calc(100dvh - 236px),114px)}
+  .wish-number{font-size:9px;left:4px}
+  #ending-album .album-foot{margin:8px 0 3px}
+  .wish-letter{margin:15px auto 10px;max-width:420px}
+  .wish-stationery{top:-7px;padding:7px 12px 34px}
+  .wish-stationery img{float:left;width:71px;height:71px;margin:0 8px 0 0}
+  .wish-stationery blockquote{font-size:15px;margin-top:4px;min-height:48px}
+  .wish-envelope{height:44px}
+  .wish-envelope .ui-icon{width:35px;height:35px;padding:4px}
+  #letter-open{max-width:300px;padding:12px 0;min-height:44px}
+  #album-back{margin-top:0}
+  .ending-page{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:center;column-gap:18px}
+  .ending-page h3{margin:0}
+  .ending-page blockquote{margin:0}
+  .ending-art{margin:0;grid-row:1/4;width:min(225px,calc((100dvh - 147px)*.8));min-width:132px}
+}

@@ -1,8 +1,10 @@
-# 시작 안내 · 먼저 가세요 v0.10.3
+# 시작 안내 · 먼저 가세요 v0.11.0
 
-GitHub `carzero/after-you`의 `handoff/v0.4` 브랜치에 있던 v0.10.2를 바탕으로 타이틀 음악을 수정했습니다. 브라우저가 자동 재생을 제한하면 타이틀 화면의 **음악 재생**을 누르세요. 이번 변경점과 검증 범위는 [인계서 첫 부분](docs/HANDOFF.md)을 확인하세요. 아래 과거 문서의 버전 번호와 다운로드 경로는 당시 기록입니다.
+GitHub `carzero/after-you`의 `handoff/v0.4` 브랜치에 있던 v0.10.3에 캐릭터별 반전 엔딩과 엔딩 수첩을 추가했습니다. 브라우저가 자동 재생을 제한하면 타이틀 화면의 **음악 재생**을 누르세요. 이번 변경점과 검증 범위는 [인계서 첫 부분](docs/HANDOFF.md)을 확인하세요. 아래 과거 문서의 버전 번호와 다운로드 경로는 당시 기록입니다.
 
-- 브라우저만 있으면 `playtest/AFTER_YOU_Playtest_v0.10.3.html`을 열어 연습할 수 있습니다.
+감자, 비둘기, 오리, 토끼로 소원을 빌어 보세요. 같은 참가자로 구간을 5번 완주하면 답장이 도착합니다. 연습과 온라인, 같은 구간 재도전도 도장에 포함됩니다. 25구간 이상을 완주하면 바로 답장이 옵니다. 완주 화면이나 타이틀의 **엔딩 수첩**에서 열어 보세요. 도장과 열어 본 답장은 이 기기의 브라우저에 저장됩니다.
+
+- 브라우저만 있으면 `playtest/AFTER_YOU_Playtest_v0.11.0.html`을 열어 연습할 수 있습니다.
 - 소스 ZIP에서 로컬 순위 기능을 쓰려면 Node.js 24로 `npm run serve`를 실행하고 http://localhost:8787 을 엽니다. ZIP에는 빌드된 dist가 들어 있습니다.
 - 소스를 수정할 때는 `npm ci`, `npm test`, `npm run build`, `npm run test:browser`, `npm run test:online`, `npm run test:cloudflare` 순으로 확인합니다. 브라우저 경로는 CHROMIUM_PATH로 지정할 수 있습니다.
 - 스토어용 소스는 `deploy/microsoft-store/`에 있습니다. [Windows 빌드 안내](docs/store/README_KO.md)를 따릅니다.

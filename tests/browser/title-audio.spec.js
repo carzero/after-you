@@ -5,8 +5,18 @@ test.beforeEach(monitorTitleAudio);
 test.use({launchOptions:launchOptions('no-user-gesture-required')});
 
 test('the first screen plays without input and switches cleanly between menus and game', async ({page}) => {
+  // Observe from inside the page. A Playwright evaluation can activate Chromium
+  // before the title track finishes decoding on a busy test machine.
+  await page.addInitScript(() => {
+    const timer = setInterval(() => {
+      if (!window.heard?.()) return;
+      clearInterval(timer);
+      console.debug('title playback detected');
+    }, 50);
+  });
+  const playing = page.waitForEvent('console', msg => msg.text() === 'title playback detected');
   await page.goto('/');
-  await page.waitForFunction(() => window.heard());
+  await playing;
   expect(await page.evaluate(() => window.firstLoopBeforeInput)).toBe(true);
   await expectTitle(page);
   await page.click('#leaderboard-open');
