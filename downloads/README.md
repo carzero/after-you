@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.10.3 · 타이틀 음악
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [변경 내역](../docs/HANDOFF.md)
+
+타이틀을 열면 바로 배경 음악을 재생합니다. 브라우저가 자동 재생을 막으면 **음악 재생**을 누르거나 화면을 한 번 터치하세요. 배경 음악을 꺼 둔 경우에는 설정에서 다시 켤 수 있습니다.
+
+- **오프라인 연습** · [게임 실행 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.10.3.zip) 압축을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.10.3.html)도 사용할 수 있습니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.10.3.zip) · [Node 서버](AFTER_YOU_Server_v0.10.3.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.10.3.zip)
+- **Windows x64 제출 후보 1.0.4.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.4.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.4.0_x64.msix) · [패키지 검증](AFTER_YOU_Store_1.0.4.0_VERIFIED.json). 미서명 패키지이며 Windows 실기기 실행과 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.10.3_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.10.2 · 2026년 12월 27일
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [내 기록 화면](AFTER_YOU_Test_Records_v0.10.2.png) · [변경 내역](../docs/HANDOFF.md)

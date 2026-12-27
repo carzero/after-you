@@ -1,6 +1,12 @@
 # Cloudflare 배포
 
-## 운영 버전 v0.10.2 · 2026년 12월 27일
+## 운영 버전 v0.10.3 · 2026년 12월 27일
+
+[먼저 가세요](https://after-you.kaelsiem.workers.dev/)에 [게임 커밋 155df5b](https://github.com/carzero/after-you/commit/155df5be8e4e3d00c07b5444c0e2feef25b319ed)를 적용했습니다. HTML, JavaScript와 CSS만 갱신했고 기존 음원과 순위 서버는 그대로 유지했습니다.
+
+공개 주소에서 Chromium의 자동 재생 허용과 제한 설정을 따로 검사했습니다. 허용한 경우에는 첫 입력 전에 배경 음악 신호가 나왔습니다. 제한한 경우에는 **음악 재생**을 한 번 누르면 음악이 나왔습니다. 설정과 순위표를 닫은 뒤 타이틀 음악이 다시 나오고, 출발할 때 구간 음악 한 곡만 재생됐습니다. 배포 전후 공개 순위 19건도 일치했습니다.
+
+## 이전 버전 v0.10.2 · 2026년 12월 27일
 
 [먼저 가세요](https://after-you.kaelsiem.workers.dev/)에 [게임 커밋 c8ee97b](https://github.com/carzero/after-you/commit/c8ee97b9937d1bcb8f8064ad2e27739f5fe422ae)를 배포했습니다. 기존 `after-you` Worker가 전체 트래픽을 처리합니다. `RANKINGS` 연결과 `global-v1`을 유지했고 저장소 마이그레이션은 하지 않았습니다.
 
