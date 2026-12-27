@@ -27,7 +27,7 @@ python3 scripts/package-runtime.py release
 python3 scripts/package-cloudflare.py release
 ```
 
-위 명령은 로컬에서만 동작한다. Cloudflare 배포와 Microsoft Store 제출은 실행하지 않았다. Windows 후보는 [스토어 문서](store/README_KO.md)를 참조한다.
+위 명령은 로컬에서만 동작한다. 별도로 게임 커밋 `c8ee97b`를 [Cloudflare 운영 주소](https://after-you.kaelsiem.workers.dev/)에 배포했다. [배포 기록](CLOUDFLARE.md)과 [다운로드 목록](../downloads/README.md)을 참고한다. Microsoft Store 제출은 진행하지 않았다. Windows 후보는 [스토어 문서](store/README_KO.md)를 참조한다.
 
 ## 이번 검증
 

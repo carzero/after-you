@@ -1,3 +1,21 @@
+# 먼저 가세요 v0.10.2 · 2026년 12월 27일
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [내 기록 화면](AFTER_YOU_Test_Records_v0.10.2.png) · [변경 내역](../docs/HANDOFF.md)
+
+4구간 이후의 최단 시간을 저장하고, 스코어보드에서 내 기록을 확인할 수 있습니다. 3구간을 통과하면 도달한 최고 구간부터 연습할 수 있습니다.
+
+| 파일 | 사용 방법 |
+| --- | --- |
+| [오프라인 연습판 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.10.2.zip) · [단일 HTML](AFTER_YOU_Playtest_v0.10.2.html) | ZIP을 풀고 `AFTER_YOU.html`을 브라우저로 엽니다. 온라인 순위는 웹 게임에서 이용하세요. |
+| [소스 ZIP](AFTER_YOU_Source_v0.10.2.zip) | 게임, 서버, 테스트와 Windows 빌드용 소스가 들어 있습니다. |
+| [Node 서버 ZIP](AFTER_YOU_Server_v0.10.2.zip) | 압축을 푼 폴더에서 Node.js 24로 `npm start`를 실행합니다. |
+| [Cloudflare 배포 ZIP](AFTER_YOU_Cloudflare_CMD_v0.10.2.zip) | 기존 배포를 갱신할 때는 `UPDATE.cmd`를 사용합니다. |
+| [MSIXUPLOAD](AFTER_YOU_Store_1.0.3.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.3.0_x64.msix) | Windows x64용 Microsoft Store 제출 후보 1.0.3.0입니다. 두 파일에 같은 미서명 패키지가 들어 있습니다. |
+
+Windows 설치와 WACK 검증은 남아 있습니다. [Windows 안내](../docs/store/README_KO.md) · [패키지 검증 결과](AFTER_YOU_Store_1.0.3.0_VERIFIED.json) · [파일별 SHA-256](AFTER_YOU_v0.10.2_SHA256.txt)
+
+---
+
 # Microsoft Store 개인정보처리방침 · 1.0.2.0
 
 [MSIX 제출 파일](AFTER_YOU_Store_1.0.2.0_x64.msix) · [MSIXUPLOAD](AFTER_YOU_Store_1.0.2.0_x64.msixupload) · [소스 ZIP](AFTER_YOU_Store_Source_1.0.2.0.zip)

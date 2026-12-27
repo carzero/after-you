@@ -1,5 +1,13 @@
 # Cloudflare 배포
 
+## 운영 버전 v0.10.2 · 2026년 12월 27일
+
+[먼저 가세요](https://after-you.kaelsiem.workers.dev/)에 [게임 커밋 c8ee97b](https://github.com/carzero/after-you/commit/c8ee97b9937d1bcb8f8064ad2e27739f5fe422ae)를 배포했습니다. 기존 `after-you` Worker가 전체 트래픽을 처리합니다. `RANKINGS` 연결과 `global-v1`을 유지했고 저장소 마이그레이션은 하지 않았습니다.
+
+- 배포 직전과 직후의 공개 순위 18건이 순서까지 일치했습니다. `/api/health`에서 온라인 모드와 SQLite 저장소를 확인했습니다.
+- 공개 페이지의 HTML, JavaScript, CSS, 개인정보처리방침, 앱 아이콘이 배포 빌드와 일치했습니다.
+- Chromium 390×844 화면에서 설정의 버전 표시, 순위 조회, 내 기록, 연습 시작을 확인했습니다. 운영 순위에 테스트 점수를 추가하지 않았습니다.
+
 정적 게임과 `/api`를 하나의 Cloudflare Worker로 배포합니다. 전역 순위, 진행 중인 도전, 이전 토큰 응답과 시작 제한을 SQLite Durable Object에 저장합니다. 브라우저를 닫거나 Worker가 재시작돼도 서버 기록은 보존됩니다. 로컬 연습 저장은 별도로 같은 브라우저의 localStorage를 사용합니다.
 
 ## 실행
@@ -21,7 +29,7 @@ npm run deploy:cloudflare
 
 배포에는 `api.cloudflare.com` HTTPS 접근이 필요합니다. 배포 후 표시되는 실제 `after-you.<subdomain>.workers.dev` 주소도 공개 검증을 위해 접근 가능해야 합니다. Workers.dev 서브도메인은 Cloudflare 계정에서 제공하는 값이며 배포 전 임의로 만들거나 추정하지 않습니다.
 
-현재 채팅의 준비 시점에는 인증 변수가 없고, Cloudflare API에 대한 CONNECT가 환경 프록시에서 403으로 차단됐습니다. 따라서 로컬 검증 통과가 공개 배포 성공을 의미하지 않습니다. 인증/네트워크 설정이 실제 반영된 뒤 계정과 대상 Worker를 확인하고 배포합니다.
+배포 전 인증한 계정과 대상 Worker를 확인합니다. 배포 후 공개 주소의 게임 버전과 순위 API 응답을 확인합니다.
 
 ## Cloudflare 대시보드에서 GitHub 연동하는 대안
 
@@ -35,12 +43,12 @@ Workers & Pages에서 GitHub 저장소 `carzero/after-you`, 브랜치 `handoff/v
 - 공개 `/api/health`는 version 1, mode online 및 storage durable-object-sqlite를 반환해야 합니다.
 - 사이트 진입 후 온라인 도전이 활성화되는지, 실제 게임 기록이 서버 검증 후 올라오는지 확인하세요. 클라이언트 점수는 신뢰하지 않고 공통 validate-run 모듈이 이동 경로/시간/최고 층수/복귀를 다시 계산합니다.
 - 동일 IP의 시작 요청은 시간당 60회이며 원본 IP 대신 Cloudflare edge IP의 SHA256만 제한 키로 보관합니다. 서버 순위는 최대 1000개, 공개 목록은 상위 20개입니다. 활동 없는 도전은 1시간 뒤 만료됩니다.
-- Node 서버에서 생성한 로컬 순위 JSON을 자동 이관하지 않습니다. 아직 공개 배포된 서버가 없으므로 Cloudflare 순위는 새 저장소에서 시작합니다.
+- Node 서버에서 생성한 로컬 순위 JSON은 자동 이관하지 않습니다. Cloudflare에서 기존 순위를 유지하려면 동일한 계정과 Worker, Durable Object를 사용하세요.
 - `.wrangler`, `.dev.vars`, `.env`와 개발용 DB는 Git에서 제외합니다. 운영 시에는 배포 URL과 검증 결과를 별도로 기록하세요.
 
 컨테이너나 `/workspace` 쓰기 제한 때문에 Wrangler 기본 설정 경로가 막히는 개발 환경에서는, 사용자 쓰기 가능한 디렉터리를 XDG_CONFIG_HOME으로 지정하고 WRANGLER_LOG_PATH를 `/tmp` 아래로 지정할 수 있습니다. 실제 인증 값은 계속 환경 비밀값으로 관리합니다.
 
-## 준비 검사 결과 · 2026-11-26
+## 이전 버전 기록 · 2026-11-26
 
 공통 및 Cloudflare API 단위 검사 32개, Workerd+SQLite의 실제 두 브라우저 순위 검사 1개, Node 서버의 동일 검사 1개 통과. Worker dry-run 빌드와 ASSETS/RANKINGS 바인딩 확인 완료. 아직 Cloudflare 인증/네트워크 연결이 없어 운영 배포 명령은 실행하지 않았으며 공개 URL은 없습니다.
 
