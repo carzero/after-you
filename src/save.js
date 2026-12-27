@@ -1,3 +1,5 @@
+import { floorsBefore, stageConfig } from './progression.js';
+
 export const SAVE_KEY = 'after-you.save.v1';
 export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
 export function loadSave(storage) {
@@ -9,7 +11,12 @@ export function loadSave(storage) {
     save.chapterComplete = raw.chapterComplete === true;
     save.theme = ['auto','ch01','ch02','ch03','ch04','ch05'].includes(raw.theme) ? raw.theme : 'auto';
     save.bestHeight = Number.isSafeInteger(raw.bestHeight) && raw.bestHeight >= 0 ? raw.bestHeight : 0;
-    for (let i = 0; i < 3; i++) if (Number.isFinite(raw.best?.[i]) && raw.best[i] > 0) save.best[i] = raw.best[i];
+    // Only the initial stage picker is capped at three. Climb records are open-ended.
+    for (const [key, ms] of Object.entries(raw.best ?? {})) {
+      const stage = Number(key);
+      if (!Number.isSafeInteger(stage) || stage < 0 || String(stage) !== key || !Number.isSafeInteger(floorsBefore(stage + 1))) continue;
+      if (Number.isFinite(ms) && ms > 0 && ms <= stageConfig(stage).seconds * 1000) save.best[stage] = ms;
+    }
     for (const key of Object.keys(save.settings)) if (typeof raw.settings?.[key] === 'boolean') save.settings[key] = raw.settings[key];
     return save;
   } catch { return defaults(); }
@@ -21,4 +28,17 @@ export function recordWin(save, stage, ms) {
   save.unlockedStage = Math.max(save.unlockedStage, Math.min(2, stage + 1));
   if (stage === 2) save.chapterComplete = true;
   save.best[stage] = Math.min(save.best[stage] ?? Infinity, ms);
+}
+
+// Older saves can contain the full height even when later times are missing.
+// Search by height, not by the number of records. Never grant online progress.
+export function highestPracticeStage(save) {
+  if (!save.chapterComplete) return 0;
+  let low = 0, high = Math.floor(save.bestHeight / stageConfig(0).rows) + 1;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (floorsBefore(mid) <= save.bestHeight) low = mid;
+    else high = mid;
+  }
+  return low;
 }

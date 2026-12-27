@@ -12,6 +12,11 @@ test('clear stage one then fall on stage two: return to one with shorter hint on
   await page.clock.runFor(2700);await page.locator('#left').click();await page.clock.runFor(440);
   await expect(page.locator('.hud small').first()).toContainText('최고 8층');
   await page.locator('#pause').click();await page.locator('#pause-home').click();await page.locator('#leaderboard-open').click();
-  await expect(page.locator('#ranking-status')).toContainText('다운로드판에서는 연습 모드');
+  await expect(page.locator('#personal-height')).toHaveText('8층');
+  await expect(page.locator('#personal-times li')).toHaveCount(1);
+  await expect(page.locator('#personal-times li')).toContainText('1구간');
+  await page.locator('#online-open').click();
+  await expect(page.locator('#ranking-status')).toContainText('온라인 순위를 불러오지 못했어요');
+  await page.locator('#personal-open').click();
   await page.screenshot({path:'test-results/endless-offline-scoreboard.png'});
 });

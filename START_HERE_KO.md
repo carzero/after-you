@@ -1,4 +1,15 @@
-# 다음 에이전트 시작 안내 · 게임 v0.9.2 · 자료 통합 2026-11-26
+# 시작 안내 · 먼저 가세요 v0.10.2
+
+기준은 GitHub `carzero/after-you`의 2026년 11월 27일 `handoff/v0.4` 커밋 `3f3a6e48`입니다. 이번 변경점과 검증 범위는 [인계서 첫 부분](docs/HANDOFF.md)을 확인하세요. 아래 과거 문서의 버전 번호와 다운로드 경로는 당시 기록입니다.
+
+- 브라우저만 있으면 `playtest/AFTER_YOU_Playtest_v0.10.2.html`을 열어 연습할 수 있습니다.
+- 소스 ZIP에서 로컬 순위 기능을 쓰려면 Node.js 24로 `npm run serve`를 실행하고 http://localhost:8787 을 엽니다. ZIP에는 빌드된 dist가 들어 있습니다.
+- 소스를 수정할 때는 `npm ci`, `npm test`, `npm run build`, `npm run test:browser`, `npm run test:online`, `npm run test:cloudflare` 순으로 확인합니다. 브라우저 경로는 CHROMIUM_PATH로 지정할 수 있습니다.
+- 스토어용 소스는 `deploy/microsoft-store/`에 있습니다. [Windows 빌드 안내](docs/store/README_KO.md)를 따릅니다.
+
+## 이전 작업 이력
+
+### 이전 안내 · 게임 v0.9.2 · 자료 통합 2026-11-26
 
 현재 작업 폴더의 소스·실행용 아트·서버·테스트·빌드·연습 HTML을 담은 인계본이다. package.json version 0.1.0은 최초 프로젝트 표기이며 실행 인계 버전은 v0.6이다.
 

@@ -38,6 +38,10 @@ test('portrait and landscape keep game controls inside the viewport',async({page
     await page.setViewportSize({width,height});
     const rect=await page.locator('#right').boundingBox();expect(rect.y+rect.height).toBeLessThanOrEqual(height);expect(rect.height).toBeGreaterThanOrEqual(44);
     const metrics=await page.evaluate(()=>({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight}));expect(metrics.w).toBeLessThanOrEqual(width);expect(metrics.h).toBeLessThanOrEqual(height);
+    const scene=await page.locator('#scene').boundingBox();
+    expect(scene.height).toBeGreaterThanOrEqual(280);
+    const lastTile=await page.locator('.tile[data-row="3"]').first().boundingBox();
+    expect(lastTile.y).toBeGreaterThanOrEqual(scene.y-1);
     if(width===844)await page.screenshot({path:'test-results/replay-landscape.png'});
   }
 });

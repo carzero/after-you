@@ -17,3 +17,17 @@ test('VFX follow simulation clocks and are omitted for reduced motion',async()=>
   assert.deepEqual(worldEffects(220,undefined,100),[]);
   assert.deepEqual(worldEffects(100,100,100,true),[]);
 });
+
+test('lateral jumps start at the previous tile and move continuously to the landing lane', async () => {
+  const {actorX} = await import('../src/art-layout.js');
+  const observed = [['safe','unknown']];
+  const player = {row:-1, side:1, state:'jump'};
+  assert.equal(actorX(player,0,observed,0),18);
+  player.row=0;
+  const takeoff=actorX(player,0,observed);
+  const landing=actorX(player,0,observed,1);
+  assert.equal(takeoff,actorX({row:0,side:0,state:'idle'},0,observed));
+  assert.equal(landing,actorX({row:1,side:1,state:'idle'},0,observed));
+  assert.equal(landing-takeoff,32);
+  assert.equal(actorX(player,0,observed,0.5),(takeoff+landing)/2);
+});

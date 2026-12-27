@@ -1,6 +1,6 @@
 # Microsoft Store 제출 · AFTER YOU
 
-제출 파일은 `AFTER_YOU_Store_1.0.2.0_x64.msix`입니다. `.msixupload`도 같은 MSIX를 포함하는 제출 컨테이너로 함께 제공합니다. 둘 중 하나만 Partner Center의 **제출 → 패키지**에 업로드하세요. 일반 게임 실행 ZIP을 올리는 것이 아닙니다.
+제출 파일은 `AFTER_YOU_Store_1.0.3.0_x64.msix`입니다. `.msixupload`도 같은 MSIX를 포함하는 제출 컨테이너로 함께 제공합니다. 둘 중 하나만 Partner Center의 **제출 → 패키지**에 업로드하세요. 일반 게임 실행 ZIP을 올리는 것이 아닙니다.
 
 ## 제품 연결
 
@@ -9,7 +9,7 @@
 - Package Identity Name: `Carzero.44873CDC3E8F`
 - Publisher: `CN=99365CE3-28E4-4942-9E0A-91393500C01C`
 - PublisherDisplayName: `카제로 Carzero`
-- Store 패키지 버전: `1.0.2.0` (게임 콘텐츠: `0.10.1`)
+- Store 패키지 버전은 `1.0.3.0`이며 게임 콘텐츠는 `0.10.2`입니다.
 - 아키텍처: x64
 - 대상: Windows 10 2004 / 빌드 19041 이상, Windows 11
 
@@ -23,31 +23,35 @@ Windows 기본 .NET Framework 4.8을 사용합니다. Microsoft Edge WebView2 Ru
 
 ## 검증 범위
 
-Windows x64 실행 파일을 실제 컴파일했고, Microsoft의 MSIX Packaging SDK로 MSIX를 생성했습니다. 패키지 XML 스키마, 압축 파일 CRC, 파일별 64KB 블록 SHA256 및 재압축 해제 결과를 검증합니다. **이 Linux 환경에서 Windows 설치·실행과 Windows App Certification Kit(WACK)는 실행하지 못했습니다.** 스토어 승인 완료를 뜻하지 않습니다.
+1.0.3.0은 11월 27일 제출 후보 1.0.2.0의 x64 실행 파일과 WebView2 라이브러리를 그대로 사용합니다. 직전 패키지의 SHA-256이 저장소 검증 기록과 같은지 먼저 확인했습니다. 게임 웹 파일과 버전 정보를 교체하고 Microsoft MSIX SDK의 `makemsix pack`으로 패키징했습니다. SDK 소스는 microsoft/msix-packaging 커밋 `25a65f5c`입니다.
+
+패키지 아이덴티티와 한글 표시 이름, 파일별 블록 해시, CRC, 배포할 웹 파일 280개 및 업로드 컨테이너의 내용물을 검증했습니다. Windows에서 빌드한 파일은 저장소 루트에서 `python scripts/verify-msix.py build/store/AFTER_YOU_Store_1.0.3.0_x64.msix`로 검사할 수 있습니다.
+
+**Windows 설치와 실행, Windows App Certification Kit(WACK)는 이 Linux 환경에서 검증하지 못했습니다.** 이번 작업에는 스토어 제출이 포함되지 않습니다.
 
 스토어 업로드용 MSIX는 **미서명** 상태입니다. Microsoft Store에서 제출을 처리하고 서명합니다. 이 파일을 더블클릭하여 로컬 설치하면 서명 오류가 날 수 있습니다. 제출 파일에 임의의 테스트 인증서를 넣지 않았습니다.
 
 ## 업로드 전 남은 작업
 
 1. 실제 Windows PC에서 실행 확인. 소스 빌드 후 `build/store/publish/AfterYou.Windows.exe`를 실행해 게임 시작·저장·아이템·전체 화면·온라인 순위를 확인하세요. 패키지 설치 경로에서의 검증과 WACK도 권장합니다.
-2. Partner Center의 제품 설명, 지원 연락처, 개인정보처리방침 URL 및 IARC 등급 설문을 작성하세요. 실제 운영 정보가 없으므로 임의의 개인정보 URL이나 등급을 넣지 않았습니다.
+2. Partner Center의 제품 설명, 지원 연락처, 개인정보처리방침 URL 및 IARC 등급 설문을 작성하세요. 문의처와 방침 링크는 이 문서 하단에서 확인할 수 있습니다.
 3. `runFullTrust` 사유를 요청하면 아래 내용을 바탕으로 기재하세요.
 
 > 로컬에 포함된 캐주얼 게임을 Windows 데스크톱 창과 WebView2에서 실행하기 위해 사용합니다. 관리자 권한을 요청하지 않으며, 로컬 게임 파일을 읽고 사용자별 게임 진행 상황을 저장합니다. 온라인 기능은 지정된 게임 서버의 순위 API만 사용합니다. 마이크·카메라·위치 등의 장치 권한은 요청하지 않습니다.
 
 ## 소스에서 다시 만들기
 
-스토어 소스 ZIP을 압축 해제하고 `BUILD_STORE.cmd`를 실행하세요. 인터넷 연결이 필요합니다. .NET 10 SDK가 없으면 공식 설치 스크립트로 사용자 폴더에 다운로드합니다. Windows MakeAppx 도구도 Microsoft NuGet 패키지에서 다운로드합니다. 관리자 권한은 요구하지 않습니다.
+소스 ZIP을 압축 해제하고 `deploy/microsoft-store/BUILD_STORE.cmd`를 실행하세요. 인터넷 연결이 필요합니다. .NET 10 SDK가 없으면 공식 설치 스크립트로 사용자 폴더에 다운로드합니다. Windows MakeAppx 도구도 Microsoft NuGet 패키지에서 다운로드합니다. 관리자 권한은 요구하지 않습니다.
 
 루트 저장소에서는 `npm ci`, `npm run build` 후 `deploy/microsoft-store/BUILD_STORE.cmd`를 실행합니다. 소스 ZIP에는 이미 빌드된 `dist/`가 들어 있습니다.
 
-생성 위치: `build/store/AFTER_YOU_Store_1.0.2.0_x64.msix`와 `.msixupload`
+생성 위치: `build/store/AFTER_YOU_Store_1.0.3.0_x64.msix`와 `.msixupload`
 
-다음 제출부터는 Store 버전을 올려야 합니다. 예: `BUILD_STORE.cmd -PackageVersion 1.0.3.0`. Store의 네 번째 버전 숫자는 0으로 유지하세요. 새 게임 콘텐츠는 먼저 `dist/`를 갱신하고 `identity.json`의 `gameVersion`도 맞춰 주세요.
+다음 릴리스는 `identity.json`에서 Store 버전을 올려 주세요. 다음 버전 예시는 `1.0.4.0`입니다. Store의 네 번째 버전 숫자는 0으로 유지하세요. 새 게임 콘텐츠는 먼저 `dist/`를 갱신하고 `identity.json`의 `gameVersion`도 맞춰 주세요.
 
 ## 표시 이름 수정
 
-예약된 이름은 **먼저 가세요**입니다. Package/Properties/DisplayName과 Application/VisualElements/DisplayName을 모두 이 값과 정확히 일치시켰습니다. 영문 부제는 예약되지 않았으므로 패키지 표시 이름에는 넣지 않습니다. 수정 제출본 버전은 1.0.2.0입니다.
+예약된 이름은 **먼저 가세요**입니다. Package/Properties/DisplayName과 Application/VisualElements/DisplayName을 모두 이 값과 정확히 일치시켰습니다. 영문 부제는 예약되지 않았으므로 패키지 표시 이름에는 넣지 않습니다. 1.0.3.0에도 이 이름을 유지했습니다.
 
 ## 개인정보처리방침 URL
 

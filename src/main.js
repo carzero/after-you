@@ -1,11 +1,12 @@
+import { bindRecords, recordsPanel } from './records.js';
 import { ITEMS, itemIcon } from './items.js';
 import { RescuePresentation, rescueGameDelta } from './rescue-presentation.js';
 import { patchMarkup } from './dom-patch.js';
 import './style.css';
 import { Game, STAGES, PEOPLE, JUMP_MS, FALL_MS } from './game.js';
-import { loadSave, storeSave, recordWin } from './save.js';
+import { loadSave, storeSave, recordWin, highestPracticeStage } from './save.js';
 import { characterArt, names, artImage, preloadArt, recoveryArt, portrait, icon, sceneArtwork, chapterFile, artUrl } from './art.js';
-import { poseFor, worldEffects, actingPose } from './art-layout.js';
+import { actorX, worldEffects, actingPose } from './art-layout.js';
 import { stageConfig, restartStage, heightReached, seededRandom } from './progression.js';
 import { THEMES, themeForStage, themeName } from './scene.js';
 import { api } from './online.js';
@@ -16,6 +17,7 @@ let storage;
 try { storage = window.localStorage; } catch { storage = null; }
 const save = loadSave(storage), audio = new AudioBus(save.settings,{urls:audioUrls,tracks:audioTracks});
 const rescuePresentation=new RescuePresentation();
+const npcLines = {potato: '출근해야 해요', pigeon: '먼저 가세요', duck: '왕이 먼저?', rabbit: '준비 운동 중'};
 const landed = new Map(), jumped = new Map(), cracked = new Map();
 let activeTheme = themeForStage(0, save.theme), themeLoading = false, starting = false, artNotice = '';
 preloadArt(activeTheme).catch(() => {});
@@ -23,7 +25,9 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = save.settings.reducedMotion || motionPreference.matches;
 let sessionFalls = 0;
 let itemToast = null;
-let peak = 0, roundMoves = [], onlineRun = null, onlineNext = null, onlineReady = false;
+const practiceOnly = document.documentElement.hasAttribute('data-practice') || !['http:', 'https:'].includes(location.protocol);
+let peak = 0, roundMoves = [], onlineRun = null, onlineNext = null;
+let modeChosen = false;
 let returnStage = 0, checkpointBusy = false, displayedPhase=null, warnedTimer=false, lastReaction=-Infinity;
 let game = null, stage = 0, selected = 'potato', userPaused = false, lastTime, resultHandled = false, saveFailed = false;
 const $ = id => document.getElementById(id);
@@ -42,15 +46,24 @@ document.querySelector('#app').innerHTML = `
 <div class="veil" id="lobby"><section class="panel lobby-panel" aria-labelledby="lobby-title"><div class="title-duel"><div class="title-brand">CARZERO　STUDIO <button id="title-settings" class="icon-button" aria-label="타이틀 설정">${icon('settings')}</button></div><div class="title-copy"><div class="title-eyebrow">ONE BRIDGE. TOO MUCH POLITENESS.</div><h2 id="lobby-title">먼저<span>가세요.</span></h2><p class="title-tagline">소원은 간절합니다.<br>먼저 갈 생각은 없습니다.</p><div class="title-stamp">양보 중<b>출발자 없음</b></div></div><div class="title-stage" aria-hidden="true">${artImage(chapterFile('ch01','start'),'title-island')}${artImage('characters/potato/after_you','title-potato')}${artImage('characters/pigeon/after_you','title-pigeon')}<span class="title-bubble first">먼저 가시죠.</span><span class="title-bubble second">아뇨, 먼저요.</span><span class="title-pressure">눈 치 싸 움</span></div><p class="title-safety">떨어져도 괜찮아요. 구름이 받아줍니다.</p><a class="title-prepare" href="#lobby-options">참가자 · 도전 설정 ↓</a></div><div id="lobby-options"><div class="eyebrow">출발 준비</div><p class="climb-rule">추락하면 한 스테이지 아래에서 다시 출발!<br>높이 올라갈수록 힌트가 짧아져요.</p><p>6번째 발판에 친구들보다 먼저 도착하면 아이템을 받아요.<br>최대 3개 · 다음 구간에도 보관 · 새 도전에서는 초기화</p><div class="online-entry"><label>닉네임 <input id="nickname" maxlength="16" placeholder="구름손님" value="구름손님" autocomplete="nickname"></label><label class="mode-toggle"><input type="checkbox" id="online-mode" disabled> 온라인 순위 도전</label><small id="connection-status" role="status">온라인 도전 준비 중…</small></div><div id="stages" class="stage-picker"></div><div id="characters" class="character-picker"></div></div><div class="title-actions"><button id="start" class="primary">제가 먼저 갈게요 ↗</button><button id="leaderboard-open" class="text-button">${icon('record')}스코어보드 보기</button><p id="save-warning" class="save-warning"></p></div></section></div>
 <div class="veil" id="result" hidden><section class="panel" aria-labelledby="result-title"><div id="result-art" class="result-art"></div><div class="eyebrow" id="result-eyebrow"></div><h2 id="result-title"></h2><p id="result-text"></p><div class="stamp" id="stamp"></div><button id="retry" class="primary">한 번 더 건너기 ↗</button><button id="next" class="secondary" hidden>다음 스테이지</button><button id="replay-stage" class="text-button" hidden>이 스테이지 다시 도전</button><button id="unlock-show" class="text-button" hidden>참가자 해금 보기</button><div id="unlock-panel" hidden></div><p id="online-result" role="status"></p><button id="network-retry" class="secondary" hidden>기록 전송 다시 시도</button><button id="result-leaderboard" class="text-button">${icon('record')}스코어보드 보기</button><br><button id="home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
 <div class="veil" id="paused" hidden><section class="panel"><div class="eyebrow">TAKE YOUR TIME</div>${artImage('staff/guide','pause-guide')}<h2>잠깐, 숨 고르기</h2><p>다리도 시간도 기다리고 있어요.</p><button id="resume" class="primary">${icon('play')}다시 건너기</button><button id="pause-home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
-<dialog id="leaderboard"><div class="dialog-head"><h2>구름 위 스코어보드</h2><button id="leaderboard-close" class="icon-button" aria-label="스코어보드 닫기">${icon('close')}</button></div><p>최고 도달 높이로 겨뤄요.<br>추락 후 다시 오른 구간은 중복 가산되지 않아요.</p><p id="ranking-status" role="status"></p><ol id="rankings"></ol><button id="ranking-refresh" class="primary">순위 새로고침</button><small>온라인 도전 최고 기록 · 같은 닉네임을 쓰는 참가자가 있을 수 있어요.</small></dialog><dialog id="settings"><form method="dialog"><div class="dialog-head"><h2>구름 정거장 설정</h2><button class="icon-button" aria-label="설정 닫기">${icon('close')}</button></div><p>편안하게 건너갈 준비를 해요.</p><label><span class="label-title">${icon('music')}배경 음악</span> <input type="checkbox" id="music"></label><label><span class="label-title">${icon('sound')}효과음</span> <input type="checkbox" id="sound"></label><label><span class="label-title">${icon('vibration')}진동</span> <input type="checkbox" id="vibration"></label><label><span class="label-title">${icon('reduce_motion')}움직임 줄이기</span> <input type="checkbox" id="reducedMotion"></label><label><span class="label-title">${icon('wish')}배경 테마</span><select id="theme-select" aria-label="배경 테마"><option value="auto">높이에 따라 바꾸기</option>${THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label><p id="theme-status" role="status"></p><p id="audio-status" role="status"></p><small>음량은 기기에서 조절해 주세요.<br>진동은 지원하는 기기에서만 작동합니다.<br>기기의 움직임 줄이기 설정도 함께 따릅니다.</small><p class="privacy-link"><a href="https://github.com/carzero/after-you/blob/handoff/v0.4/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">개인정보처리방침</a></p><button class="primary">설정 완료</button></form></dialog>`;
+<dialog id="leaderboard" aria-label="구름 위 스코어보드"><div class="dialog-head"><h2>구름 위 스코어보드</h2><button id="leaderboard-close" class="icon-button" aria-label="스코어보드 닫기">${icon('close')}</button></div>${recordsPanel}</dialog><dialog id="settings"><form method="dialog"><div class="dialog-head"><h2>구름 정거장 설정</h2><button class="icon-button" aria-label="설정 닫기">${icon('close')}</button></div><p>편안하게 건너갈 준비를 해요.</p><label><span class="label-title">${icon('music')}배경 음악</span> <input type="checkbox" id="music"></label><label><span class="label-title">${icon('sound')}효과음</span> <input type="checkbox" id="sound"></label><label><span class="label-title">${icon('vibration')}진동</span> <input type="checkbox" id="vibration"></label><label><span class="label-title">${icon('reduce_motion')}움직임 줄이기</span> <input type="checkbox" id="reducedMotion"></label><label><span class="label-title">${icon('wish')}배경 테마</span><select id="theme-select" aria-label="배경 테마"><option value="auto">높이에 따라 바꾸기</option>${THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label><p id="theme-status" role="status"></p><p id="audio-status" role="status"></p><small>음량은 기기에서 조절해 주세요.<br>진동은 지원하는 기기에서만 작동합니다.<br>기기의 움직임 줄이기 설정도 함께 따릅니다.</small><p class="privacy-link"><a href="https://github.com/carzero/after-you/blob/handoff/v0.4/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">개인정보처리방침</a> · v${document.querySelector('meta[name="application-version"]').content}</p><button class="primary">설정 완료</button></form></dialog>`;
 const favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.type = 'image/webp'; favicon.href = artUrl('branding/app_icon'); document.head.append(favicon);
 function persist() { saveFailed = !storeSave(storage, save); $('save-warning').textContent = saveFailed ? '진행 상황을 저장하지 못했어요. 이번 방문 중에는 계속 플레이할 수 있어요.' : ''; }
 function pickers() {
   $('stages').innerHTML = STAGES.map((s, i) => `<button data-stage="${i}" class="${stage === i ? 'selected' : ''}" ${i > save.unlockedStage ? 'disabled' : ''}>${i > save.unlockedStage ? icon('lock')+'잠김' : `0${i + 1}`}<small>${s.rows}걸음</small></button>`).join('');
+  const highest = highestPracticeStage(save);
+  if (highest >= STAGES.length) {
+    const extra = document.createElement('button');
+    extra.className = 'practice-highest';
+    extra.dataset.stage = highest;
+    extra.classList.toggle('selected', stage === highest);
+    extra.textContent = (highest + 1) + '구간부터 연습';
+    $('stages').append(extra);
+  }
   $('characters').innerHTML = PEOPLE.map(id => `<button data-character="${id}" aria-label="${names[id]}${id !== 'potato' && !save.chapterComplete ? ' · 1챕터 완료 후 해금' : ''}" aria-pressed="${selected === id}" ${id !== 'potato' && !save.chapterComplete ? 'disabled' : ''}>${portrait(id)}${id !== 'potato' && !save.chapterComplete ? `<span class="character-lock">${icon('lock')}</span>` : ''}<span>${names[id]}</span></button>`).join('');
 }
 pickers();
-$('stages').onclick = e => { const b = e.target.closest('[data-stage]'); if (b && !b.disabled) { stage = +b.dataset.stage; pickers(); } };
+$('stages').onclick = e => { const b = e.target.closest('[data-stage]'); if (b && !b.disabled) { modeChosen = true; stage = +b.dataset.stage; pickers(); } };
 $('characters').onclick = e => { const b = e.target.closest('[data-character]'); if (b && !b.disabled) { selected = b.dataset.character; pickers(); } };
 function syncPause() {
   game?.setPaused(userPaused || document.hidden || $('settings').open || $('leaderboard').open || themeLoading);
@@ -59,6 +72,9 @@ function syncPause() {
 }
 async function start(continuing = false) {
   if (starting) return;
+  // Snapshot the choice before audio and connection checks resolve.
+  const newOnlineRun = !continuing && !practiceOnly && !$('lobby').hidden && $('online-mode').checked;
+  modeChosen = true;
   starting = true; $('start').disabled = $('retry').disabled = $('next').disabled = true;
   audio.stop();
   try {
@@ -66,7 +82,7 @@ async function start(continuing = false) {
     $('audio-status').textContent=audio.notice;
     if (!continuing) {
       onlineRun = null; onlineNext = null; peak = 0;
-      if ($('online-mode').checked) { onlineNext = await api('runs', {name: $('nickname').value}); onlineRun = onlineNext.runId; }
+      if (newOnlineRun) { onlineNext = await api('runs', {name: $('nickname').value.trim() || '구름손님'}); onlineRun = onlineNext.runId; }
     }
     if (onlineRun) stage = onlineNext.stage;
     const nextTheme = themeForStage(stage, save.theme);
@@ -76,6 +92,8 @@ async function start(continuing = false) {
     rescuePresentation.reset(); landed.clear(); jumped.clear(); cracked.clear(); game = new Game({stage, character:selected, random, items:onlineRun?onlineNext.items:continuing?game?.itemState():undefined}); itemToast=null;
     displayedPhase=null;warnedTimer=false;lastReaction=-Infinity; resultHandled = false; userPaused = false; lastTime = undefined;
     for (const id of ['lobby','result','paused']) $(id).hidden = true;
+    $('online-result').textContent = '';
+    $('result-text').textContent = '';
     $('stage-label').textContent = `${String(stage+1).padStart(2,'0')} · ${stageConfig(stage).title}`;
     $('pause').disabled = false; audio.event('envelope_open'); audio.event('hint_show'); syncPause(); render();
   } catch (e) {
@@ -88,7 +106,7 @@ async function start(continuing = false) {
 $('start').onclick = () => start();
 function continueClimb() { stage = returnStage; start(true); }
 $('retry').onclick = $('next').onclick = continueClimb;
-function home() { rescuePresentation.reset(); audio.stop(); game = null; onlineRun = null; onlineNext = null; $('skip-rescue').hidden = true; $('result').hidden = $('paused').hidden = true; $('lobby').hidden = false; $('pause').disabled = true; $('left').disabled = $('right').disabled = true; pickers(); $('start').focus(); audio.unlock().then(()=>{if(!game&&!document.hidden&&!$('settings').open&&!$('leaderboard').open)audio.music(0,'title');}); }
+function home() { if (stage >= STAGES.length && stage !== highestPracticeStage(save)) stage = 0; rescuePresentation.reset(); audio.stop(); game = null; onlineRun = null; onlineNext = null; $('skip-rescue').hidden = true; $('result').hidden = $('paused').hidden = true; $('lobby').hidden = false; $('pause').disabled = true; $('left').disabled = $('right').disabled = true; pickers(); $('start').focus(); audio.unlock().then(()=>{if(!game&&!document.hidden&&!$('settings').open&&!$('leaderboard').open)audio.music(0,'title');}); }
 $('replay-stage').onclick=()=>start(false);
 $('unlock-show').onclick=()=>{ $('unlock-panel').hidden=!$('unlock-panel').hidden; $('unlock-panel').innerHTML=PEOPLE.map(id=>`<div>${portrait(id)}<span>${names[id]}</span>${icon('unlock')}</div>`).join(''); if(!$('unlock-panel').hidden)audio.event('unlock'); };
 $('home').onclick = $('pause-home').onclick = home;
@@ -162,33 +180,35 @@ async function settleOnline() {
   } finally { if (game === current) checkpointBusy = false; }
 }
 $('network-retry').onclick = settleOnline;
-async function refreshRankings() {
-  $('ranking-status').textContent = '온라인 순위 불러오는 중…'; $('rankings').replaceChildren();
-  try {
-    const data = await api('leaderboard');
-    $('ranking-status').textContent = data.entries.length ? '최고 도달 높이 TOP 20' : '아직 기록이 없어요. 첫 기록에 도전해 보세요!';
-    for (const entry of data.entries) {
-      const row = document.createElement('li');
-      const name = document.createElement('span'); name.textContent = `${entry.rank}. ${entry.name}`;
-      const height = document.createElement('strong'); height.textContent = `${entry.height}층`;
-      row.append(name, height); $('rankings').append(row);
-    }
-  } catch { $('ranking-status').textContent = '지금은 순위를 불러올 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 다운로드판에서는 연습 모드로 플레이할 수 있어요.'; }
+const showRecords = bindRecords($('leaderboard'), save, practiceOnly);
+function openRankings() {
+  showRecords(game ? Boolean(onlineRun) : $('online-mode').checked);
+  syncPause();
 }
-function openRankings() { $('leaderboard').showModal(); syncPause(); refreshRankings(); }
 document.addEventListener('pointerdown',()=>{if(!game&&!starting)audio.unlock().then(()=>{if(!game&&!starting&&!document.hidden&&!$('settings').open&&!$('leaderboard').open)audio.music(0,'title');});},{once:true});
 document.addEventListener('click',e=>{if(game?.result||game?.paused)return;if(e.target.closest('button')&&!e.target.closest('#left,#right,#start,#retry,#next'))audio.event('ui_click');});
 $('leaderboard-open').onclick = $('result-leaderboard').onclick = openRankings;
 $('leaderboard-close').onclick = () => $('leaderboard').close();
 $('leaderboard').onclose = () => { lastTime = undefined; syncPause(); };
-$('ranking-refresh').onclick = refreshRankings;
-$('online-mode').onchange = () => { $('stages').hidden = $('online-mode').checked; };
-api('health').then(data => {
-  onlineReady = data.version === 1;
-  $('online-mode').disabled = !onlineReady; $('online-mode').checked = onlineReady;
-  $('stages').hidden = onlineReady;
-  $('connection-status').textContent = onlineReady ? '온라인 도전 · 1층부터 출발해요' : '연습 모드';
-}).catch(() => { $('connection-status').textContent = '연습 모드 · 지금은 온라인 도전을 이용할 수 없어요.'; });
+function showMode() {
+  const online = $('online-mode').checked;
+  $('nickname').disabled = !online;
+  $('stages').hidden = online;
+  $('connection-status').textContent = practiceOnly ? '다운로드 연습판 · 온라인 순위에는 등록되지 않아요.' : online ? '온라인 도전 · 1층부터 출발해요' : '연습 모드 · 기록은 이 기기에만 저장돼요.';
+}
+$('online-mode').onchange = () => { modeChosen = true; showMode(); };
+if (practiceOnly) {
+  $('nickname').closest('label').hidden = true;
+  $('online-mode').closest('label').hidden = true;
+  showMode();
+} else {
+  api('health').then(data => {
+    const ready = data.version === 1;
+    $('online-mode').disabled = !ready;
+    $('online-mode').checked = ready && !modeChosen;
+    showMode();
+  }).catch(() => { showMode(); $('connection-status').textContent = '연습 모드 · 지금은 온라인 도전을 이용할 수 없어요.'; });
+}
 $('theme-select').value = save.theme;
 $('theme-select').onchange = async () => {
   const preference = $('theme-select').value, previous = save.theme;
@@ -264,10 +284,11 @@ function render() {
   }
   patchMarkup($('board'),tiles);
   $('hint-map').hidden = !hint;
+  $('hint-map').classList.toggle('two-lines', !!hint && hint.length > 10 && hint.filter(side => side !== null).length > 10);
   patchMarkup($('hint-map'), hint ? `<small>${g.itemEffect?ITEMS[g.itemEffect.kind].name+' · 안전한 길':'길을 기억하세요 · 전체 경로'}</small><div>${hint.map((side, row) => side===null?'':`<span><b>${row + 1}</b>${side === 0 ? '↖' : '↗'}</span>`).join('')}</div>` : '');
   patchMarkup($('world-effects'), g.actors.flatMap((actor, i) => {
     if (actor.state === 'rescued') return [];
-    const x = actor.row < 0 ? 18 + i * 19 : (actor.side === 0 ? 32 : 64) + (i - 1.5) * 2.8;
+    const x = actorX(actor, i, g.observed);
     return worldEffects(g.clock, jumped.get(actor.id), landed.get(actor.id), reducedMotion).map(effect => `<div class="world-effect ${effect.kind}" style="left:${x}%;bottom:${tileY(actor.row)+5}px;opacity:${effect.opacity}">${artImage(`vfx/${effect.kind}_v01`)}</div>`);
   }).join(''));
   patchMarkup($('actor-list'), g.actors.map((actor, i) => {
@@ -281,8 +302,10 @@ function render() {
       else if (t > 600) { y -= (t - 600) * .28; angle = reducedMotion ? 0 : (t - 600) * .06; opacity = Math.max(.2, 1 - (t - 700) / 550); }
     }
     const rescue=actor.state==='fall'?rescueFrame(FALL_MS-(actor.until-g.clock),reducedMotion):null;
-    const x = actor.row < 0 && actor.state !== 'jump' ? 18 + i * 19 : (actor.side === 0 ? 32 : 64) + (i - 1.5) * 2.8;
-    return `<div class="actor ${actor.player ? 'player' : 'npc'} ${actor.state}" data-actor="${actor.id}" style="left:${x}%;bottom:${y}px;opacity:1;transform:translateX(-50%) rotate(${angle}deg);z-index:${50 - Math.round(row * 2)}"><div class="actor-visual" style="opacity:${opacity};visibility:${rescue&&!rescue.actorVisible?'hidden':'visible'}">${actor.player ? '<span class="you">나</span>' : ''}${characterArt(actor.id, g.phase === 'hint' ? 'idle' : actingPose(actor,g.clock,landed.get(actor.id),g.observed), actor.state === 'idle' && ['hint','playing'].includes(g.phase) ? {clock:g.clock,index:i,reducedMotion} : undefined)}<small>${actor.player ? names[actor.id] : actor.state === 'fall' ? '어…?' : ['','먼저 가세요','왕이 먼저?','준비 운동 중'][i]}</small></div>${rescue&&rescue.cloudOpacity>0?`<div class="actor-cloud" style="opacity:${rescue.cloudOpacity};transform:translateY(${rescue.cloudY}px)">${artImage('integration/rescue/cloud')}</div>`:''}</div>`;
+    const x = actorX(actor, i, g.observed, row - actor.row);
+    const caption = actor.row < 0 && actor.state === 'idle' && !actor.player
+      ? `<small>${npcLines[actor.id]}</small>` : '';
+    return `<div class="actor ${actor.player ? 'player' : 'npc'} ${actor.state}" data-actor="${actor.id}" style="left:${x}%;bottom:${y}px;opacity:1;transform:translateX(-50%) rotate(${angle}deg);z-index:${actor.player ? 54 : 50 - Math.round(row * 2)}"><div class="actor-visual" style="opacity:${opacity};visibility:${rescue&&!rescue.actorVisible?'hidden':'visible'}">${actor.player ? '<span class="you">나</span>' : ''}${characterArt(actor.id, g.phase === 'hint' ? 'idle' : actingPose(actor,g.clock,landed.get(actor.id),g.observed), actor.state === 'idle' && ['hint','playing'].includes(g.phase) ? {clock:g.clock,index:i,reducedMotion} : undefined)}${caption}</div>${rescue&&rescue.cloudOpacity>0?`<div class="actor-cloud" style="opacity:${rescue.cloudOpacity};transform:translateY(${rescue.cloudY}px)">${artImage('integration/rescue/cloud')}</div>`:''}</div>`;
   }).join(''));
   const recoveryActive = holdingRescue || (player.state === 'fall' && FALL_MS - (player.until - g.clock) >= 1050 && !g.result);
   $('rescue-scene').hidden = !recoveryActive;

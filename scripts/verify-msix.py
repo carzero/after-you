@@ -23,6 +23,7 @@ with zipfile.ZipFile(p) as z:
   for n,block in enumerate(file):assert hashlib.sha256(content[n*65536:(n+1)*65536]).digest()==base64.b64decode(block.get('Hash'))
   count+=1
  assert 'App/Web/index.html' in z.namelist()
- assert b'content="0.10.1"' in z.read('App/Web/index.html')
+ assert ('name="application-version" content="'+identity['gameVersion']+'"').encode() in z.read('App/Web/index.html')
+ assert 'App/Web/privacy.html' in z.namelist()
  assert z.read('App/identity.json')==Path('deploy/microsoft-store/identity.json').read_bytes()
  print(json.dumps({'file':str(p),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'verified_files':count,'package':i.attrib,'family':identity['name']+'_'+publisher_id,'signed':'AppxSignature.p7x' in z.namelist()},ensure_ascii=False,indent=2))

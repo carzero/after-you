@@ -2,9 +2,11 @@ import { build } from 'vite';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import pkg from '../package.json' with {type:'json'};
 import { execFileSync } from 'node:child_process';
-const version=process.env.AFTER_YOU_VERSION || 'v0.10.1';
-const root=path.resolve(new URL('..',import.meta.url).pathname);
+const version=process.env.AFTER_YOU_VERSION || 'v'+pkg.version;
+const root=fileURLToPath(new URL('..',import.meta.url));
 const out=path.resolve(process.argv[2]||'/workspace/shared/downloads');await fs.mkdir(out,{recursive:true});
 const temp=await fs.mkdtemp(path.join(os.tmpdir(),'after-you-export-'));
 try {
@@ -14,6 +16,8 @@ try {
   const script=html.match(/<script[^>]+src="([^"]+)"[^>]*><\/script>/)[1];
   const style=html.match(/<link[^>]+href="([^"]+\.css)"[^>]*>/)[1];
   const js=await fs.readFile(path.join(standalone,script),'utf8'),css=await fs.readFile(path.join(standalone,style),'utf8');
+  // Even when served from an HTTP file viewer, downloaded copies stay in practice mode.
+  html=html.replace('<html ', '<html data-practice ');
   html=html.replace('<div id="app"></div>', '<div id="app"><main style="padding:32px;font-family:sans-serif"><h1>먼저 가세요 · AFTER YOU</h1><p id="startup-status">게임을 불러오는 중입니다. 이 안내가 계속 보이면 파일 미리보기 대신 Chrome·Edge·Safari 브라우저에서 열어 주세요.</p><noscript>게임 실행에는 JavaScript가 필요합니다.</noscript></main></div>');
   html=html.replace(/<script[^>]+src="[^"]+"[^>]*><\/script>/,()=>'<script>document.addEventListener("DOMContentLoaded",function(){'+js.replaceAll('</script','<\\/script')+'});</script>');
   html=html.replace(/<link[^>]+href="[^"]+\.css"[^>]*>/,()=>'<style>'+css+'</style>');

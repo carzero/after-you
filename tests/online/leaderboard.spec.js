@@ -24,7 +24,13 @@ test('independent browsers submit server-validated records and see the same shar
     await a.screenshot({path:'test-results/online-shared-scoreboard.png'});
     await a.locator('#leaderboard-close').click();await a.locator('#next').click();await expect(a.locator('#hint-map span')).toHaveCount(10);
     const nextRoute=await a.locator('#hint-map span').allTextContents();await expect(a.locator('#left')).toBeEnabled({timeout:5000});
+    // Both stages show the same peak. Wait for the new result and server checkpoint,
+    // not the previous (hidden) result during the rescue animation.
+    await expect(a.locator('#result')).toBeHidden();
+    const checkpoint = a.waitForResponse(r => r.url().endsWith('/checkpoint') && r.request().method()==='POST');
     await a.locator(nextRoute[0].includes('↖')?'#right':'#left').click();
+    await expect(a.locator('#result')).toBeVisible({timeout:10000});
+    expect(await (await checkpoint).json()).toMatchObject({outcome:'fall',from:1,stage:0,peak:8});
     await expect(a.locator('#online-result')).toContainText('최고 8층 기록 확인');
     await expect(a.locator('#result-text')).toContainText('2구간 → 1구간');
     await a.locator('#retry').click();await expect(a.locator('#stage-label')).toContainText('01');

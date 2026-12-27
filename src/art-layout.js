@@ -63,3 +63,14 @@ export function actingPose(actor,clock,landedAt,observed){
  if(next&&next.every(value=>value==='unknown'))return actor.player&&actor.row>=0?'inspect':!actor.player?'after_you':'idle';
  return 'idle';
 }
+
+// Actor.side already points to the destination as soon as a jump begins.
+// The last confirmed tile provides a stable takeoff point even while the hint is hidden.
+export function actorX(actor, index, observed, progress = 0) {
+  const lane = side => (side === 0 ? 38 : 70) + (index - 1) * 5;
+  const jumping = actor.state === 'jump';
+  const origin = actor.row < 0
+    ? 18 + index * 19
+    : lane(jumping ? observed[actor.row].indexOf('safe') : actor.side);
+  return jumping ? origin + (lane(actor.side) - origin) * progress : origin;
+}
