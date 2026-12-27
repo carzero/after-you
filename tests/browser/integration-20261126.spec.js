@@ -12,7 +12,7 @@ async function ready(page){
 }
 test('real audio buffers loop once, stop on settings and use selected chapter',async({page})=>{
  await ready(page);await page.clock.runFor(40);
- expect(await page.evaluate(()=>window.__decodedAudio.length)).toBe(28);
+ await expect.poll(()=>page.evaluate(()=>window.__decodedAudio.length)).toBe(28);
  expect(await page.evaluate(()=>window.__audioSources.filter(e=>e.active&&e.node.loop).length)).toBe(1);
  await page.locator('#settings-open').click();expect(await page.evaluate(()=>window.__audioSources.filter(e=>e.active).length)).toBe(0);
  await page.locator('#theme-select').selectOption('ch04');await expect(page.locator('#theme-select')).toBeEnabled();await page.getByRole('button',{name:'설정 완료'}).click();await page.clock.runFor(40);

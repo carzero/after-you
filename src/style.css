@@ -107,3 +107,5 @@
 @media(max-width:360px){#leaderboard{padding:16px}.dialog-head h2{font-size:17px}}
 .stage-picker{flex-wrap:wrap}
 .stage-picker .practice-highest{flex-basis:100%;min-height:44px;font-family:inherit;font-size:13px;font-weight:700;color:#406550}
+#title-audio{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-left:auto;margin-right:8px;width:auto;min-height:44px;padding:0 10px;border-radius:22px;background:#fff9eb;border-color:#c89075;color:#872f22;font-size:11px;font-weight:700;white-space:nowrap}
+#title-audio .ui-icon{width:16px;height:16px}

@@ -1,8 +1,10 @@
-# 먼저 가세요 · AFTER YOU v0.10.2
+# 먼저 가세요 · AFTER YOU v0.10.3
 
-[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.10.2.zip) · [소스와 배포 파일](downloads/README.md)
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.10.3.zip) · [소스와 배포 파일](downloads/README.md)
 
 CARZERO STUDIO의 모바일 구름다리 코미디 게임입니다. 안전한 발판을 기억하고 다른 참가자의 움직임을 살펴보세요. 6번째 안전 발판에 먼저 도착하면 기억 쪽지나 눈치 안경을 받습니다. 추락하면 구름 회수반이 한 구간 아래로 데려다줍니다.
+
+타이틀이 열리면 배경 음악을 재생합니다. 브라우저에서 자동 재생을 제한하면 타이틀의 **음악 재생**을 누르세요. **설정 → 배경 음악**을 꺼 둔 기기에서는 소리 설정을 그대로 유지합니다.
 
 **스코어보드 → 내 기록**에서 이 기기의 최고 도달 높이와 구간별 최단 시간을 볼 수 있습니다. 3구간을 통과하면 **참가자 · 도전 설정**에서 온라인 순위 도전을 끄고 가장 높이 열린 구간부터 연습할 수 있습니다. 온라인 도전은 1구간부터 시작합니다.
 
@@ -44,7 +46,7 @@ v0.4 온라인판: `npm run build` 후 `npm run serve`로 같은 주소의 게�
 
 이전 통합 기록 · 2026-11-26 배경·전용 구름 v03·타이틀/결과·착지 직전 포즈·구조 가림·실제 BGM/효과음을 적용했습니다. `docs/INTEGRATION_20261126.md`를 확인하세요. 과거 릴리스는 GitHub의 downloads 폴더에 있습니다.
 
-v0.10.2는 2026년 12월 27일 기존 Cloudflare Worker에 배포했습니다. 순위는 기존 SQLite Durable Object에 보관합니다. [배포와 검증 기록](docs/CLOUDFLARE.md)을 참고하세요.
+온라인 게임은 Cloudflare Workers에서 실행됩니다. 순위는 기존 SQLite Durable Object에 보관합니다. [배포와 검증 기록](docs/CLOUDFLARE.md)을 참고하세요.
 
 v0.9.1: 플레이 중 SVG/이미지를 매 프레임 재생성하던 렌더링을 수정했습니다. 기존 배포 PC에서는 CMD 업데이트 ZIP의 UPDATE.cmd로 재배포하세요. 자세한 변경과 검증은 docs/RENDER_FIX_20261126.md를 참고하세요.
 

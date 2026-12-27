@@ -4,14 +4,20 @@ export class AudioBus {
     this.settings=settings;this.urls=urls;this.tracks=tracks;this.contextFactory=contextFactory;
     this.nodes=new Set();this.buffers=new Map();this.loading=new Map();this.epoch=0;this.notice='';
   }
-  async unlock(){
+  activate(){
     try{
       this.context??=this.contextFactory?this.contextFactory():new (window.AudioContext||window.webkitAudioContext)();
       if(!this.master){this.master=this.context.createGain();this.master.gain.value=.5;this.master.connect(this.context.destination);}
-      if(this.context.state==='suspended')await this.context.resume();
-      this.ready??=Promise.all(Object.keys(this.urls).filter(id=>!id.startsWith('bgm_')||id==='bgm_title').map(id=>this.load(id))).catch(()=>{this.notice='일부 소리를 불러오지 못했어요. 소리 없이도 플레이할 수 있어요.';this.ready=null;});
-      await this.ready;
-    }catch{this.notice='이 브라우저에서는 소리를 사용할 수 없어요.';}
+      // Autoplay policies can leave resume() pending until the next real input.
+      // Decode independently and let the context's statechange signal playback.
+      if(['suspended','interrupted'].includes(this.context.state))this.context.resume().catch(()=>{});
+      return this.context;
+    }catch{this.notice='이 브라우저에서는 소리를 사용할 수 없어요.';return null;}
+  }
+  async unlock(){
+    if(!this.activate()||!this.settings.sound)return;
+    this.ready??=Promise.all(Object.keys(this.urls).filter(id=>!id.startsWith('bgm_')).map(id=>this.load(id))).catch(()=>{this.notice='일부 소리를 불러오지 못했어요. 소리 없이도 플레이할 수 있어요.';this.ready=null;});
+    await this.ready;
   }
   async load(id){
     if(this.buffers.has(id))return;
