@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.11.0 · 네 친구의 엔딩 수첩
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [엔딩 수첩 화면](AFTER_YOU_Album_v0.11.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+감자, 비둘기, 오리, 토끼로 소원을 빌어 보세요. 같은 참가자로 구간을 5번 완주하면 답장이 도착합니다. 연습과 온라인, 같은 구간 재도전도 도장에 포함됩니다. 25구간 이상을 완주하면 바로 답장이 옵니다. 완주 화면이나 타이틀의 **엔딩 수첩**에서 열어 보세요. 도장과 열어 본 답장은 이 기기의 브라우저에 저장됩니다.
+
+- **오프라인 연습** · [게임 실행 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.11.0.zip) 압축을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.11.0.html)도 사용할 수 있습니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.11.0.zip) · [Node 서버](AFTER_YOU_Server_v0.11.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.11.0.zip)
+- **Windows x64 제출 후보 1.0.5.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.5.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.5.0_x64.msix) · [패키지 검증](AFTER_YOU_Store_1.0.5.0_VERIFIED.json). 미서명 패키지이며 Windows 실기기 실행과 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.11.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.10.3 · 타이틀 음악
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [변경 내역](../docs/HANDOFF.md)
