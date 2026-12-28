@@ -34,3 +34,25 @@ test('edge serves assets and overwrites spoofed rate keys with hashed edge IP',a
  const response=await worker.fetch(new Request('https://after-you.test/api/health',{headers:{'CF-Connecting-IP':'192.0.2.1','X-Afteryou-Client':'spoofed'}}),env);assert.equal(response.status,200);assert.match(key,/^[0-9a-f]{64}$/);assert.notEqual(key,'spoofed');
  assert.equal((await worker.fetch(new Request('https://after-you.test/api/runs',{method:'POST',headers:{Origin:'https://elsewhere.test'},body:'{}'}),env)).status,403);
 });
+
+test('the run locks its selected character and keeps it out of public rankings',async t=>{
+  const f=await fixture(t);
+  assert.equal((await f.request('runs',{name:'손님',character:'dragon'})).status,400);
+  const legacy=await f.request('runs',{name:'손님'});
+  assert.equal(legacy.status,201);
+  assert.ok(!('character' in legacy.data));
+  const {data:run}=await f.request('runs',{name:'손님',character:'duck'});
+  assert.equal(run.character,'duck');
+  const play=replay(0,run.seed);
+  f.advance(play.end);
+  const path=`runs/${run.runId}/checkpoint`;
+  const input={token:run.token,...play,character:'rabbit'};
+  f.restart();
+  const verified=await f.request(path,input);
+  assert.equal(verified.status,200);
+  assert.equal(verified.data.character,'duck');
+  assert.deepEqual((await f.request(path,input)).data,verified.data);
+  const {entries}= (await f.request('leaderboard')).data;
+  assert.equal(entries.length,1);
+  assert.ok(!('character' in entries[0]));
+});

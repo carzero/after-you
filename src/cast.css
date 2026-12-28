@@ -1,0 +1,38 @@
+[data-cast=potato]{--cast:#883e24;--tint:#ffe3ad}
+[data-cast=pigeon]{--cast:#594675;--tint:#e7dffa}
+[data-cast=duck]{--cast:#844119;--tint:#ffeaa0}
+[data-cast=rabbit]{--cast:#8e3540;--tint:#ffddd0}
+.cast-card{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:8px;border:1px solid #dbc6ae;border-radius:16px;margin:12px 0 2px;padding:12px 10px 12px 4px;min-height:126px;color:var(--cast);background:linear-gradient(116deg,var(--tint) 15%,#fffaf0 60%);word-break:keep-all}
+.cast-portrait{position:relative;display:grid;justify-items:center}
+.cast-portrait::before{content:'';position:absolute;bottom:1%;height:8%;width:64%;border-radius:50%;background:#72351626;filter:blur(3px)}
+.cast-portrait .character-art{width:100%;max-width:86px;overflow:visible;position:relative;filter:drop-shadow(0 4px 3px #6c423625)}
+.cast-about>*{display:block}
+.cast-about b{display:inline-block;font-size:11px;color:#fffaf0;padding:4px 9px;background:var(--cast);border-radius:14px}
+.cast-about strong{font-size:14px;line-height:1.4;letter-spacing:-.5px;margin:6px 0}
+.cast-about span{font-size:12px;line-height:1.5;color:#5e4b3c}
+#characters button[aria-pressed=true]{border:2px solid var(--cast);background:var(--tint);color:var(--cast);font-weight:700}
+#characters button span:not(.character-lock){font-size:10px;letter-spacing:-.3px}
+#cast-line{position:absolute;left:50%;transform:translateX(-50%);z-index:65;bottom:7px;display:flex;align-items:center;gap:6px;width:max-content;max-width:96%;min-height:34px;padding:3px 12px 3px 5px;border:1.5px solid var(--cast);border-radius:22px;background:#fffaf0fa;box-shadow:0 3px 0 #55382424;pointer-events:none;line-height:1.25;color:#492d20;font-size:12px;font-weight:700;letter-spacing:-.2px}
+#cast-line[hidden]{display:none}
+#cast-line b{color:var(--cast);font-weight:900}
+#cast-line img{width:28px;height:28px;border-radius:50%;background:var(--tint);object-fit:contain}
+#cast-line[data-cue=close]{background:#fff0bd;border-color:#ad671f}
+#cast-line[data-cue=crack],#cast-line[data-cue=fall]{color:white;background:var(--cast);border-color:#fff9e9}
+#cast-line:is([data-cue=crack],[data-cue=fall]) b{color:var(--tint)}
+.cast-flourish{position:absolute;width:152px;height:126px;overflow:visible;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #75543c42)}
+.actor.player .you{background:var(--cast);color:white;font-weight:800;letter-spacing:0}
+.actor .tell{position:absolute;top:-5px;right:0;font:900 13px/1.1 Arial,sans-serif;letter-spacing:-1px;color:var(--cast);background:#fff9e9;border:1px solid var(--cast);padding:2px 5px;border-radius:10px 10px 10px 1px;transform:rotate(6deg);box-shadow:0 2px #78412526}
+.actor .tell.alarm{font-size:18px;letter-spacing:0;right:-13px;top:5px}
+#rescue-scene .rescue-caption{font-size:12px;line-height:1.4;color:var(--cast);background:#fff9ef;border-color:var(--cast);font-weight:800;white-space:nowrap}
+#result-eyebrow[data-cast]{font-size:12px;letter-spacing:.1px;color:var(--cast);font-weight:700}
+@media(max-width:355px){
+  #characters button span:not(.character-lock){font-size:9px}
+  .cast-card{grid-template-columns:28% 1fr}
+  .cast-about strong{font-size:13px}
+  .cast-about span,#cast-line{font-size:11px}
+  #cast-line{padding-right:9px;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cast-portrait{animation:cast-arrive .25s ease-out}
+  @keyframes cast-arrive{from{opacity:.25;translate:-6px 0}}
+}

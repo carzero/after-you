@@ -98,5 +98,5 @@ test('a late-stage practice selection cannot skip online stages or send local re
   await startGame(page);
   await expect(page.locator('#stage-label')).toContainText('01');
   await expect(page.locator('#progress')).toHaveText('0 / 8');
-  expect(payload).toEqual({name:'구름손님'});
+  expect(payload).toEqual({name:'구름손님',character:'potato'});
 });

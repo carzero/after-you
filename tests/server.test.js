@@ -65,3 +65,24 @@ test('API carries earned items, validates use and ignores client-provided invent
  const b=await f.request(`runs/${run.runId}/checkpoint`,{token:a.token,moves:second.moves,end:second.end});assert.equal(b.status,200);assert.deepEqual(b.data.items,second.g.itemState());
  const duplicate=await f.request(`runs/${run.runId}/checkpoint`,{token:a.token,moves:second.moves,end:second.end});assert.deepEqual(duplicate.data,b.data);
 });
+
+test('the run locks its selected character and keeps it out of public rankings',async t=>{
+  const f=await fixture(t);
+  assert.equal((await f.request('runs',{name:'손님',character:'dragon'})).status,400);
+  const legacy=await f.request('runs',{name:'손님'});
+  assert.equal(legacy.status,201);
+  assert.ok(!('character' in legacy.data));
+  const {data:run}=await f.request('runs',{name:'손님',character:'duck'});
+  assert.equal(run.character,'duck');
+  const play=replay(0,run.seed);
+  f.advance(play.end);
+  const path=`runs/${run.runId}/checkpoint`;
+  const input={token:run.token,...play,character:'rabbit'};
+  const verified=await f.request(path,input);
+  assert.equal(verified.status,200);
+  assert.equal(verified.data.character,'duck');
+  assert.deepEqual((await f.request(path,input)).data,verified.data);
+  const {entries}= (await f.request('leaderboard')).data;
+  assert.equal(entries.length,1);
+  assert.ok(!('character' in entries[0]));
+});

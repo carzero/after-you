@@ -13,9 +13,11 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.clock.install();
+  await page.clock.install({time:new Date('2026-12-28T00:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-28T00:00:01Z'));
   await page.evaluate(() => { Math.random = () => 0; });
   await page.setContent(html);
+  assert.match(await page.locator('#cast-profile').textContent(), /일단 결재부터/);
   await page.locator('#journey-open').click();
   assert.equal(await page.locator('[data-stop]:disabled').count(), 4);
   await page.locator('#journey-art img').evaluate(img => img.decode());
@@ -33,8 +35,10 @@ try {
   await page.locator('#lobby').waitFor({ state: 'hidden' });
   await page.clock.runFor(2700);
   await page.locator('#left').click();
-  await page.clock.runFor(440);
+  await page.clock.runFor(560);
   assert.equal(await page.locator('#progress').textContent(), '1 / 8');
+  assert.equal(await page.locator('[data-impact=land]').getAttribute('data-motif'), 'potato');
+  assert.match(await page.locator('#cast-line').textContent(), /출근 도장/);
   assert.deepEqual(errors, []);
   await context.close();
   const disabled = await browser.newContext({ javaScriptEnabled: false });

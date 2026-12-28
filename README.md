@@ -1,8 +1,10 @@
-# 먼저 가세요 · AFTER YOU v0.13.0
+# 먼저 가세요 · AFTER YOU v0.14.0
 
-[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.13.0.zip) · [소스와 배포 파일](downloads/README.md)
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프라인 연습판 다운로드](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.14.0.zip) · [소스와 배포 파일](downloads/README.md)
 
 CARZERO STUDIO의 모바일 구름다리 코미디 게임입니다. 안전한 발판을 기억하고 다른 참가자의 움직임을 살펴보세요. 6번째 안전 발판에 먼저 도착하면 기억 쪽지나 눈치 안경을 받습니다. 추락하면 구름 회수반이 한 구간 아래로 데려다줍니다.
+
+**참가자 · 도전 설정**에서 친구를 고르면 한마디와 행동 습관이 보입니다. 감자는 마감이 다가오면 서두르고 비둘기는 옆 친구에게 길을 양보합니다. 오리는 한 번 물러섰다가 용기를 내고 토끼는 세 칸마다 몸을 풉니다. 직접 조작할 때는 누구나 0.42초에 한 칸을 건넙니다. **설정 → 움직임 줄이기**로 회전과 입자 효과를 끌 수 있습니다.
 
 타이틀의 **구간 지도**에서 도착한 구간을 골라 연습하세요. 25개 구간에서 완주, 목표 시간, 행동 미션으로 별을 3개씩 모을 수 있습니다. 한 번에 모두 달성하지 않아도 됩니다. **4칸씩 힌트**를 켜면 네 칸을 건널 때마다 다음 길을 2초간 보여 줍니다. 이 연습으로 다음 구간과 이야기를 열고 완주 별과 엔딩 도장을 받을 수 있습니다. 최단 시간과 나머지 별은 일반 연습이나 온라인 도전에서 기록합니다.
 

@@ -6,9 +6,16 @@ test('independent browsers submit server-validated records and see the same shar
     const a=await one.newPage(),b=await two.newPage();
     const failures=[];for(const page of[a,b])page.on('pageerror',e=>failures.push(e.message));
     async function win(page,name,interrupt=false){
+      const character=interrupt?'potato':'pigeon';
+      if(character==='pigeon')await page.addInitScript(()=>localStorage.setItem('after-you.save.v1',
+        JSON.stringify({version:1,chapterComplete:true,unlockedStage:2})));
       if(interrupt){let first=true;await page.route('**/checkpoint',async route=>{if(first){first=false;await route.fetch();await route.abort('failed');}else await route.continue();});}
       await page.goto(process.env.AFTER_YOU_TEST_URL||'http://127.0.0.1:8791');await expect(page.locator('#online-mode')).toBeEnabled();await expect(page.locator('#online-mode')).toBeChecked();
+      if(character==='pigeon')await page.locator('[data-character=pigeon]').click();
+      const created=page.waitForResponse(r=>r.url().endsWith('/api/runs')&&r.request().method()==='POST');
       await page.locator('#nickname').fill(name);await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
+      expect((await (await created).json()).character).toEqual(character);
+      await expect(page.locator('.actor.player')).toHaveAttribute('data-actor',character);
       const route=await page.locator('#hint-map span').allTextContents();expect(route.length).toBe(8);
       await expect(page.locator('#left')).toBeEnabled({timeout:5000});
       for(const [index,arrow] of route.entries()){const button=page.locator(arrow.includes('↖')?'#left':'#right');await button.click();
@@ -19,7 +26,7 @@ test('independent browsers submit server-validated records and see the same shar
       await expect(page.locator('#next')).toBeEnabled();
       // Retrying the same server checkpoint must not award a second local stamp.
       await expect(page.locator('#result-ending')).toContainText('도장 1/5');
-      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('after-you.save.v1')).stamps.potato)).toBe(1);
+      expect(await page.evaluate(id => JSON.parse(localStorage.getItem('after-you.save.v1')).stamps[id], character)).toBe(1);
     }
     await win(a,'구름감자',true);await win(b,'구름비둘기');
     await a.locator('#result-leaderboard').click();await expect(a.locator('#rankings li')).toHaveCount(2);

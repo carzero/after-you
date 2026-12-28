@@ -1,3 +1,4 @@
+import { TEMPERAMENTS, decideNpc } from './npc.js';
 import { stageConfig } from './progression.js';
 export const STAGES = Object.freeze([0, 1, 2].map(stageConfig));
 export const PEOPLE = ['potato', 'pigeon', 'duck', 'rabbit'];
@@ -17,10 +18,11 @@ export function chooseNpc({ row, observed, courage }, random) {
 
 export class Game {
   #route;
-  constructor({ stage = 0, character = 'potato', random = Math.random, items = {} } = {}) {
+  constructor({ stage = 0, character = 'potato', random = Math.random, items = {}, legacyNpcs = false } = {}) {
     this.stage = Number.isSafeInteger(stage) ? Math.max(0, stage) : 0;
     this.config = stageConfig(this.stage);
     this.random = random;
+    this.legacyNpcs = legacyNpcs;
     this.inventory = [...(items.inventory ?? [])];
     this.rewardCeiling = items.rewardCeiling ?? -1;
     this.itemEffect = null;
@@ -31,9 +33,34 @@ export class Game {
     this.events = []; this.result = null;
     this.actors = [character, ...PEOPLE.filter(p => p !== character)].map((id, i) => ({
       id, player: i === 0, row: -1, side: i % 2, state: 'idle', until: 0,
-      nextThink: [0, 1600, 900, 500][i], courage: [0, .18, .42, .7][i],
-      delay: [0, 1500, 1100, 850][i],
+      // Older apps sent only their nickname. Keep those runs on the original slots.
+      nextThink: !i ? 0 : legacyNpcs ? [0,1600,900,500][i] : TEMPERAMENTS[id].first,
+      delay: !i ? 0 : legacyNpcs ? [0,1500,1100,850][i] : TEMPERAMENTS[id].delay,
+      waits:0, intent:null,
     }));
+  }
+  think(actor) {
+    const row = actor.row + 1;
+    const now = this.clock - this.playStart;
+    if (this.legacyNpcs) {
+      const courage = [0,.18,.42,.7][this.actors.indexOf(actor)];
+      const side = chooseNpc({row, observed:this.observed, courage}, this.random);
+      actor.nextThink = now + actor.delay;
+      if (side !== null) this.move(side,actor);
+      return;
+    }
+    const company = this.actors.some(other => other !== actor && other.row === actor.row && other.state === 'idle');
+    const plan = decideNpc({id:actor.id, row, tiles:this.observed[row], waits:actor.waits,
+      remaining:this.remaining, company}, this.random);
+    actor.intent = plan.reason;
+    if (plan.side === null) {
+      actor.waits++;
+      actor.nextThink = now + plan.delay;
+      this.emit('hesitate',actor,{reason:plan.reason});
+    } else {
+      actor.waits = 0;
+      this.move(plan.side,actor);
+    }
   }
   get player() { return this.actors[0]; }
   emit(type, actor, extra = {}) { this.events.push({ type, actor: actor.id, player: actor.player, time: this.clock, ...extra }); }
@@ -100,7 +127,9 @@ export class Game {
           actor.row += 1;
           if (this.#route[actor.row] === actor.side) {
             this.observed[actor.row][actor.side] = 'safe';
-            actor.state = 'idle'; actor.nextThink = this.clock - this.playStart + actor.delay;
+            actor.state = 'idle';
+            const rushing = !this.legacyNpcs && actor.id === 'potato' && this.remaining <= 10000;
+            actor.nextThink = this.clock - this.playStart + (rushing ? 480 : actor.delay);
             this.emit('land_safe', actor, { row: actor.row, side: actor.side });
             this.awardItem(actor);
             if (actor.row === this.config.rows - 1) {
@@ -123,9 +152,7 @@ export class Game {
           }
         }
         if (!actor.player && actor.state === 'idle' && this.phase === 'playing' && this.clock - this.playStart >= actor.nextThink) {
-          const side = chooseNpc({ row: actor.row + 1, observed: this.observed, courage: actor.courage }, this.random);
-          actor.nextThink = this.clock - this.playStart + actor.delay;
-          if (side !== null) this.move(side, actor);
+          this.think(actor);
         }
         if (this.phase === 'result') break;
       }
