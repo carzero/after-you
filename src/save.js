@@ -2,9 +2,10 @@ import { floorsBefore, stageConfig } from './progression.js';
 import { readMissions } from './journey.js';
 import { readStories } from './story.js';
 import { endingProgress, stampWin } from './endings.js';
+import { recordSkills, restoreCollection } from './collection.js';
 
 export const SAVE_KEY = 'after-you.save.v1';
-export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], missions: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
+export const defaults = () => restoreCollection({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], missions: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
 export function loadSave(storage) {
   try {
     const raw = JSON.parse(storage.getItem(SAVE_KEY));
@@ -24,7 +25,7 @@ export function loadSave(storage) {
       if (Number.isFinite(ms) && ms > 0 && ms <= stageConfig(stage).seconds * 1000) save.best[stage] = ms;
     }
     for (const key of Object.keys(save.settings)) if (typeof raw.settings?.[key] === 'boolean') save.settings[key] = raw.settings[key];
-    return save;
+    return restoreCollection(save, raw);
   } catch { return defaults(); }
 }
 export function storeSave(storage, save) {
@@ -36,6 +37,7 @@ export function recordWin(save, stage, ms, character, trip) {
   if (stage === 2) save.chapterComplete = true;
   // Assisted practice opens the next stop and earns stamps, but never replaces a timed run.
   if (trip?.guided) return;
+  recordSkills(save, trip);
   if (trip?.goalMet && trip.stop.stage === stage && !save.missions.includes(stage)) {
     save.missions.push(stage);
     save.missions.sort((a,b) => a-b);

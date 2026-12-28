@@ -62,7 +62,7 @@ export class Trip {
   constructor(game, guided = false) {
     this.stop = STOPS[game.stage];
     this.guided = Boolean(this.stop && guided);
-    this.leads = this.follows = this.streak = this.longest = 0;
+    this.leads = this.follows = this.tailwinds = this.streak = this.longest = 0;
     this.usedItem = false;
     this.landings = [];
     // Practice reuses the initial public preview, four arrows at a time.
@@ -83,6 +83,7 @@ export class Trip {
   observe(game, events) {
     for (const event of events) {
       if (!event.player) continue;
+      if (event.type === 'tailwind') this.tailwinds++;
       if (event.type === 'item_used') this.usedItem = true;
       if (event.type !== 'land_safe') continue;
       this.landings.push(event.time - game.playStart);
