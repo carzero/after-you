@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { launchOptions, monitorTitleAudio, expectTitle } from './audio-monitor.js';
 import { CHAPTERS } from '../../src/story.js';
-import { floorsBefore } from '../../src/progression.js';
+import { floorsBefore, stageConfig } from '../../src/progression.js';
 
 test.beforeEach(monitorTitleAudio);
 test.use({launchOptions:launchOptions('no-user-gesture-required'), viewport:{width:390,height:844}});
@@ -146,7 +146,7 @@ test('a legacy climb enters chapter five, collects its reply and continues into 
   await page.click('#story-next');
   await page.click('#story-next');
   await expect(page.locator('#stage-label')).toContainText('25');
-  await page.clock.runFor(720);
+  await page.clock.runFor(stageConfig(24).hint+120);
   for (let i=0; i<20; i++) {
     await page.click('#left');
     await page.clock.runFor(460);

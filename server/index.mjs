@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { validateCheckpoint, runCharacter } from './validate-run.mjs';
+import { validateCheckpoint, runCharacter, crossingVersion } from './validate-run.mjs';
 const fail = (status,message) => Object.assign(new Error(message),{status});
 export function createApp({dataDir = process.env.DATA_DIR || path.resolve('.data'), clock = Date.now, seed = () => randomBytes(4).readUInt32LE(), dist = path.resolve('dist')} = {}) {
   fs.mkdirSync(dataDir,{recursive:true});
@@ -14,7 +14,7 @@ export function createApp({dataDir = process.env.DATA_DIR || path.resolve('.data
   const runs=new Map(), rate=new Map();
   function persist(list){const temp=file+'.tmp';fs.writeFileSync(temp,JSON.stringify(list));fs.renameSync(temp,file);}
   function snapshot(run) {
-    return {token:run.token,character:run.character,stage:run.stage,seed:run.seed,peak:run.peak,items:run.items??{inventory:[],rewardCeiling:-1}};
+    return {token:run.token,character:run.character,crossing:run.crossing,stage:run.stage,seed:run.seed,peak:run.peak,items:run.items??{inventory:[],rewardCeiling:-1}};
   }
   function newStage(run) {run.seed=seed();run.token=randomUUID();run.response=null;return snapshot(run);}
   function record(run) {
@@ -41,7 +41,7 @@ export function createApp({dataDir = process.env.DATA_DIR || path.resolve('.data
           if(runs.size>=10000)throw fail(503,'서버가 혼잡합니다.');
           const name=typeof input.name==='string'?input.name.trim():'';
           if(!name||[...name].length>16||/[\x00-\x1f\x7f]/.test(name))throw fail(400,'닉네임은 1~16자로 입력해 주세요.');
-          const run={id:randomUUID(),name,character:runCharacter(input),stage:0,peak:0,created:now,last:now,virtual:0};
+          const run={id:randomUUID(),name,character:runCharacter(input),crossing:crossingVersion(input),stage:0,peak:0,created:now,last:now,virtual:0};
           runs.set(run.id,run);return json(201,{runId:run.id,...newStage(run)});
         }
         const match=url.pathname.match(/^\/api\/runs\/([a-f0-9-]+)\/checkpoint$/);if(!match)throw fail(404,'찾을 수 없습니다.');

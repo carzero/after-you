@@ -1,4 +1,4 @@
-import { validateCheckpoint, runCharacter } from '../server/validate-run.mjs';
+import { validateCheckpoint, runCharacter, crossingVersion } from '../server/validate-run.mjs';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const json=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function checkOrigin(request){const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin)throw fail(403,'다른 사이트의 요청은 허용하지 않습니다.');}
@@ -9,7 +9,7 @@ async function readBody(request){
  const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}
  try{const input=JSON.parse(new TextDecoder().decode(bytes));if(!input||typeof input!=='object'||Array.isArray(input))throw Error();return input;}catch{throw fail(400,'올바른 JSON이 필요합니다.');}
 }
-function nextStage(run){run.seed=crypto.getRandomValues(new Uint32Array(1))[0];run.token=crypto.randomUUID();return {token:run.token,character:run.character,stage:run.stage,seed:run.seed,peak:run.peak,items:run.items??{inventory:[],rewardCeiling:-1}};}
+function nextStage(run){run.seed=crypto.getRandomValues(new Uint32Array(1))[0];run.token=crypto.randomUUID();return {token:run.token,character:run.character,crossing:run.crossing,stage:run.stage,seed:run.seed,peak:run.peak,items:run.items??{inventory:[],rewardCeiling:-1}};}
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
@@ -54,7 +54,7 @@ export class RankingStore {
    if(this.sql.exec('SELECT COUNT(*) AS n FROM runs').toArray()[0].n>=10000)throw fail(503,'서버가 혼잡합니다.');
    const name=typeof input.name==='string'?input.name.trim():'';if(!name||[...name].length>16||/[\x00-\x1f\x7f]/.test(name))throw fail(400,'닉네임은 1~16자로 입력해 주세요.');
    this.sql.exec('INSERT INTO rate(client,start,count) VALUES(?,?,1) ON CONFLICT(client) DO UPDATE SET count=count+1',client,now);
-   const run={id:crypto.randomUUID(),name,character:runCharacter(input),stage:0,peak:0,created:now,last:now,virtual:0};const snapshot=nextStage(run);
+   const run={id:crypto.randomUUID(),name,character:runCharacter(input),crossing:crossingVersion(input),stage:0,peak:0,created:now,last:now,virtual:0};const snapshot=nextStage(run);
    this.sql.exec('INSERT INTO runs(id,data,last) VALUES(?,?,?)',run.id,JSON.stringify(run),now);return json(201,{runId:run.id,...snapshot});
   }
   const match=route.match(/^\/api\/runs\/([a-f0-9-]+)\/checkpoint$/);if(!match)throw fail(404,'찾을 수 없습니다.');

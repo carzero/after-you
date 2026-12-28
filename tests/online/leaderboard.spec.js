@@ -14,7 +14,7 @@ test('independent browsers submit server-validated records and see the same shar
       if(character==='pigeon')await page.locator('[data-character=pigeon]').click();
       const created=page.waitForResponse(r=>r.url().endsWith('/api/runs')&&r.request().method()==='POST');
       await page.locator('#nickname').fill(name);await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
-      expect((await (await created).json()).character).toEqual(character);
+      expect(await (await created).json()).toMatchObject({character,crossing:1});
       await expect(page.locator('.actor.player')).toHaveAttribute('data-actor',character);
       const route=await page.locator('#hint-map span').allTextContents();expect(route.length).toBe(8);
       await expect(page.locator('#left')).toBeEnabled({timeout:5000});

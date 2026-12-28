@@ -34,7 +34,7 @@ try {
   const name=`AFTER_YOU_Server_${version}`,pack=path.join(temp,name);
   await fs.mkdir(path.join(pack,'src'),{recursive:true});
   for(const dir of ['server','dist'])await fs.cp(path.join(root,dir),path.join(pack,dir),{recursive:true});
-  for(const file of ['game.js','progression.js','npc.js'])await fs.copyFile(path.join(root,'src',file),path.join(pack,'src',file));
+  for(const file of ['game.js','progression.js','npc.js','crossing.js'])await fs.copyFile(path.join(root,'src',file),path.join(pack,'src',file));
   await fs.copyFile(path.join(root,'docs/ONLINE.md'),path.join(pack,'README.md'));
   await fs.writeFile(path.join(pack,'package.json'),JSON.stringify({name:'after-you-online',version:version.slice(1).split('.').length===2?version.slice(1)+'.0':version.slice(1),private:true,type:'module',engines:{node:'>=24'},scripts:{start:'node server/index.mjs'}},null,2));
   const zip=path.join(out,name+'.zip');await fs.rm(zip,{force:true});

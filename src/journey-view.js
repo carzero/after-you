@@ -1,6 +1,8 @@
 import { artImage, icon } from './art.js';
 import { STOPS, progress, totalStars, countStars, lastStop } from './journey.js';
 import { CHAPTERS, chapterAt } from './story.js';
+import { crossingPlan } from './crossing.js';
+import { mapStamp } from './bridge-view.js';
 import { stageConfig } from './progression.js';
 import './journey.css';
 
@@ -39,6 +41,7 @@ export function bindJourney({save, startPractice, busy, syncPause, audio}) {
     const values = progress(save,stage);
     const locked = stage > highest;
     const guided = get('journey-guided').checked;
+    get('journey-rule').innerHTML = mapStamp(crossingPlan(stage,stageConfig(stage).rows));
     for (const button of d.querySelectorAll('[data-stop]'))
       button.setAttribute('aria-pressed',String(+button.dataset.stop === stage));
     get('journey-goals').innerHTML = locked
@@ -59,7 +62,7 @@ export function bindJourney({save, startPractice, busy, syncPause, audio}) {
     d.dataset.chapter = chapter.id;
     get('journey-art').innerHTML = artImage('chapters/'+chapter.id+'/entry');
     get('journey-place').innerHTML = `<small>제${chapter.number}장　·　${chapter.start+1}–${chapter.end+1}구간</small>
-      <h3>${chapter.title}</h3><b>★ ${collected} / 15</b>`;
+      <h3>${chapter.title}</h3><b>★ ${collected} / 15</b><span id="journey-rule"></span>`;
     for (const tab of d.querySelectorAll('[data-leg]'))
       tab.setAttribute('aria-pressed',String(+tab.dataset.leg === chapter.start));
     get('journey-stops').innerHTML = stops.map(s => ticket(save,s,stage,highest)).join('');

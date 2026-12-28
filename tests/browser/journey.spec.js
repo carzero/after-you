@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {floorsBefore} from '../../src/progression.js';
+import {floorsBefore,stageConfig} from '../../src/progression.js';
 import {STOPS} from '../../src/journey.js';
 import {startGame} from '../start.js';
 
@@ -92,7 +92,7 @@ test('an unlocked intermediate stop can be practised and its stars survive repla
   await expect(page.locator('#journey-goals')).toContainText(STOPS[6].goal.label);
   await page.click('#journey-go');
   await expect(page.locator('#stage-label')).toContainText('07 · '+STOPS[6].title);
-  await page.clock.runFor(1500);
+  await page.clock.runFor(stageConfig(6).hint+100);
   await walk(page,20);
   await expect(page.locator('#result-stars .won')).toHaveCount(3);
   await expect(page.locator('#result-stars')).toContainText('새 별 2개');
@@ -101,7 +101,7 @@ test('an unlocked intermediate stop can be practised and its stars survive repla
   expect(first.best[6]).toBeGreaterThan(0);
   await page.click('#replay-stage');
   await expect(page.locator('#result')).toBeHidden();
-  await page.clock.runFor(1650);
+  await page.clock.runFor(stageConfig(6).hint+250);
   await page.click('#right');
   await page.clock.runFor(4350);
   await expect(page.locator('#result-title')).toContainText('구름 회수');
