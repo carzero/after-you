@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.16.0 · 다섯 번째 편지
+
+[게임 시작](https://after-you.kaelsiem.workers.dev/) · [수집 미리보기 · 무음](AFTER_YOU_Post_v0.16.0.mp4) · [표지 보관함](AFTER_YOU_Post_v0.16.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+타이틀의 원형 도장에서 도전과제 12개의 진행 상황을 확인하세요. **엔딩 수첩 → 수집 보상**에서 새 표지를 누르면 타이틀의 친구들과 대사가 바뀝니다. 네 통을 모으면 수첩에 비밀 편지의 단서가 나타납니다.
+
+- **오프라인 연습** · [게임 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.16.0.zip)을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.16.0.html)도 제공합니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.16.0.zip) · [Node 서버](AFTER_YOU_Server_v0.16.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.16.0.zip)
+- **Windows x64 제출 후보 1.0.10.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.10.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.10.0_x64.msix) · [검증 기록](AFTER_YOU_Store_1.0.10.0_VERIFIED.json). 미서명 패키지입니다. 실제 Windows 설치와 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.16.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.15.0 · 바람과 안개, 사라지는 별
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [챕터별 발판 영상 · 무음](AFTER_YOU_Bridge_v0.15.0.mp4) · [5장 도전 화면](AFTER_YOU_Bridge_v0.15.0.png) · [변경 내역](../docs/HANDOFF.md)
