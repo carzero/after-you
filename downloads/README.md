@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.13.0 · 25개 구간과 75개의 별
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [구간 지도](AFTER_YOU_Journey_v0.13.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+타이틀의 **구간 지도**에서 도착한 구간을 골라 연습하세요. 25개 구간에서 완주, 목표 시간, 행동 미션으로 별을 3개씩 모을 수 있습니다. 한 번에 모두 달성하지 않아도 됩니다. **4칸씩 힌트**를 켜면 네 칸을 건널 때마다 다음 길을 2초간 보여 줍니다. 이 연습으로 다음 구간과 이야기를 열고 완주 별과 엔딩 도장을 받을 수 있습니다. 최단 시간과 나머지 별은 일반 연습이나 온라인 도전에서 기록합니다.
+
+- **오프라인 연습** · [게임 실행 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.13.0.zip) 압축을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.13.0.html)도 사용할 수 있습니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.13.0.zip) · [Node 서버](AFTER_YOU_Server_v0.13.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.13.0.zip)
+- **Windows x64 제출 후보 1.0.7.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.7.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.7.0_x64.msix) · [패키지 검증](AFTER_YOU_Store_1.0.7.0_VERIFIED.json). 미서명 패키지이며 Windows 실기기 실행과 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.13.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.12.0 · 황금빛 초대장과 다섯 챕터
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프닝 화면](AFTER_YOU_Story_v0.12.0.png) · [변경 내역](../docs/HANDOFF.md)
