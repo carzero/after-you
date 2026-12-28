@@ -1,11 +1,15 @@
 import { floorsBefore, stageConfig } from './progression.js';
-import { readMissions } from './journey.js';
+import { lastStop, readMissions, STOPS } from './journey.js';
 import { readStories } from './story.js';
-import { endingProgress, stampWin } from './endings.js';
+import { endingIds, endingProgress, stampWin } from './endings.js';
 import { recordSkills, restoreCollection } from './collection.js';
 
 export const SAVE_KEY = 'after-you.save.v1';
-export const defaults = () => restoreCollection({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], missions: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
+export const defaults = () => restoreCollection({
+  version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {},
+  seenStories: [], missions: [], ...endingProgress(), learned: false, practice: null,
+  settings: { music: true, sound: true, vibration: false, reducedMotion: false, shortRescue: false }
+});
 export function loadSave(storage) {
   try {
     const raw = JSON.parse(storage.getItem(SAVE_KEY));
@@ -25,6 +29,8 @@ export function loadSave(storage) {
       if (Number.isFinite(ms) && ms > 0 && ms <= stageConfig(stage).seconds * 1000) save.best[stage] = ms;
     }
     for (const key of Object.keys(save.settings)) if (typeof raw.settings?.[key] === 'boolean') save.settings[key] = raw.settings[key];
+    save.learned = raw.learned === true;
+    save.practice = practiceTicket(save, raw.practice);
     return restoreCollection(save, raw);
   } catch { return defaults(); }
 }
@@ -56,4 +62,13 @@ export function highestPracticeStage(save) {
     else high = mid;
   }
   return low;
+}
+
+// A shortcut to a new practice run. Never restore a seed, items or a ranking token.
+export function practiceTicket(save, entry) {
+  if (!entry || !Number.isSafeInteger(entry.stage) || entry.stage < 0) return null;
+  const {stage,character} = entry;
+  if (stage > Math.max(lastStop(save), highestPracticeStage(save))) return null;
+  if (!endingIds.includes(character) || (character !== 'potato' && !save.chapterComplete)) return null;
+  return {stage, character, guided:entry.guided === true && stage < STOPS.length};
 }

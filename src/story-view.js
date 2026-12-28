@@ -32,7 +32,7 @@ function row(scene, save) {
     <span class="story-status">${state}${icon(unlocked ? 'arrow_right' : 'lock')}</span></button>`;
 }
 
-export function bindStory({save, persist, audio, syncPause, busy}) {
+export function bindStory({save, persist, audio, syncPause, busy, offerLesson}) {
   const dialog = document.getElementById('story');
   const open = document.getElementById('story-open');
   let queue = [], index = 0, finish = null;
@@ -90,6 +90,9 @@ export function bindStory({save, persist, audio, syncPause, busy}) {
     get('story-next').innerHTML = `${caption} ${icon('arrow_right')}`;
     get('story-back').disabled = !index;
     get('story-page').textContent = `${two(index+1)} / ${two(scene.beats.length)}`;
+    const canLearn = Boolean(finish && scene.number === 1 && !more && !save.learned);
+    get('story-page').hidden = canLearn;
+    get('story-lesson').hidden = !canLearn;
   }
 
   function present() {
@@ -106,7 +109,7 @@ export function bindStory({save, persist, audio, syncPause, busy}) {
         <div id="story-copy" aria-live="polite" aria-atomic="true"></div>
         <div class="story-nav">
           <button id="story-back" aria-label="이전 대사">${icon('arrow_left')}</button>
-          <span id="story-page"></span><button id="story-next"></button>
+          <span id="story-page"></span><button id="story-lesson" hidden>먼저 연습</button><button id="story-next"></button>
         </div>
       </div></section>`, '#story-next');
     drawBeat();
@@ -157,6 +160,7 @@ export function bindStory({save, persist, audio, syncPause, busy}) {
       const scene = SCENES.find(s => s.id === b.dataset.storyId);
       if (scene && canReplay(save,scene)) { queue = [scene]; present(); }
     } else if (b.id === 'story-next') next();
+    else if (b.id === 'story-lesson') offerLesson();
     else if (b.id === 'story-back' && index) { index--; drawBeat(); audio.event('ui_back'); }
     else if (b.id === 'story-return') library(queue[0].id);
     else if (b.id === 'story-close' || b.id === 'story-skip') skip();

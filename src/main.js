@@ -5,11 +5,13 @@ import { patchMarkup } from './dom-patch.js';
 import './style.css';
 import { bindEndings } from './ending-album.js';
 import { chapterAt, chapterClear } from './story.js';
+import { bindLesson } from './lesson-view.js';
+import { nextStepTip, retryTip } from './lesson.js';
 import { bindStory } from './story-view.js';
 import { Trip, progress, lastStop } from './journey.js';
 import { bindJourney } from './journey-view.js';
 import { Game, STAGES, PEOPLE, JUMP_MS, FALL_MS } from './game.js';
-import { loadSave, storeSave, recordWin, highestPracticeStage } from './save.js';
+import { loadSave, storeSave, recordWin, highestPracticeStage, practiceTicket } from './save.js';
 import { characterArt, names, artImage, preloadArt, recoveryArt, portrait, icon, sceneArtwork, artUrl } from './art.js';
 import { actorX, worldEffects, actingPose } from './art-layout.js';
 import { stageConfig, restartStage, heightReached, seededRandom } from './progression.js';
@@ -54,28 +56,43 @@ document.querySelector('#app').innerHTML = `
 <div class="veil" id="lobby"><section class="panel lobby-panel" aria-labelledby="lobby-title"><div class="title-duel"><div class="title-brand">CARZERO　STUDIO
   <button id="title-audio" type="button" hidden>${icon('music')}음악 재생</button>
   <button id="title-settings" class="icon-button" aria-label="타이틀 설정">${icon('settings')}</button></div><div class="title-copy"><div class="title-eyebrow">ONE BRIDGE. TOO MUCH POLITENESS.</div><h2 id="lobby-title">먼저<span>가세요.</span></h2><p class="title-tagline">소원은 간절합니다.<br>먼저 갈 생각은 없습니다.</p><button type="button" id="achievements-open" class="title-stamp" aria-haspopup="dialog"></button></div>
-<div class="title-stage" aria-hidden="true"></div><p class="title-safety">떨어져도 괜찮아요. 구름이 받아줍니다.</p><div class="title-routes"><button id="journey-open"></button><a class="title-prepare" href="#lobby-options">참가자 · 도전 설정 ↓</a></div></div><div id="lobby-options"><div class="eyebrow">출발 준비</div><p class="climb-rule">추락하면 한 스테이지 아래에서 다시 출발!<br>새 챕터에서는 새 발판의 규칙을 확인하세요.</p><p>6번째 발판에 친구들보다 먼저 도착하면 아이템을 받아요.<br>최대 3개 · 다음 구간에도 보관 · 새 도전에서는 초기화</p><div class="online-entry"><label>닉네임 <input id="nickname" maxlength="16" placeholder="구름손님" value="구름손님" autocomplete="nickname"></label><label class="mode-toggle"><input type="checkbox" id="online-mode" disabled> 온라인 순위 도전</label><small id="connection-status" role="status">온라인 도전 준비 중…</small></div><div id="stages" class="stage-picker"></div><button id="journey-options">${icon('finish_flag')}구간 선택 · 4칸씩 힌트 연습</button><div id="characters" class="character-picker"></div><div id="cast-profile" aria-live="polite"></div></div><div class="title-actions"><button id="start" class="primary">제가 먼저 갈게요 ↗</button><div class="lobby-links"><button id="story-open" class="text-button">${icon('wish')}이야기</button><button id="leaderboard-open" class="text-button" aria-label="순위표 · 스코어보드 보기">${icon('record')}순위표</button><button id="endings-open" class="text-button"></button></div><p id="save-warning" class="save-warning"></p></div></section></div>
-<div class="veil" id="result" hidden><section class="panel" aria-labelledby="result-title"><div id="result-art" class="result-art"></div><div class="eyebrow" id="result-eyebrow"></div><h2 id="result-title"></h2><p id="result-text"></p><div id="result-stars" hidden></div><div class="stamp" id="stamp"></div><button id="result-achievements" hidden></button><button id="result-ending" hidden></button><button id="retry" class="primary">한 번 더 건너기 ↗</button><button id="guide-retry" hidden>4칸씩 힌트로 다시 도전</button><button id="next" class="secondary" hidden>다음 스테이지</button><button id="replay-stage" class="text-button" hidden>이 스테이지 다시 도전</button><button id="unlock-show" aria-controls="unlock-panel" class="text-button" hidden>참가자 해금 보기</button><div id="unlock-panel" hidden></div><p id="online-result" role="status"></p><button id="network-retry" class="secondary" hidden>기록 전송 다시 시도</button><button id="result-leaderboard" class="text-button">${icon('record')}스코어보드 보기</button><br><button id="home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
-<div class="veil" id="paused" hidden><section class="panel"><div class="eyebrow">TAKE YOUR TIME</div>${artImage('staff/guide','pause-guide')}<h2>잠깐, 숨 고르기</h2><p>다리도 시간도 기다리고 있어요.</p><div id="pause-goals"></div><button id="resume" class="primary">${icon('play')}다시 건너기</button><button id="pause-home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
+<div class="title-stage" aria-hidden="true"></div><button id="practice-again" hidden></button><p id="safety" class="title-safety">떨어져도 괜찮아요. 구름이 받아줍니다.</p><div class="title-routes"><button id="learn-open" aria-haspopup="dialog"></button><button id="journey-open"></button><a class="title-prepare" href="#lobby-options">참가자 · 설정 ↓</a></div></div><div id="lobby-options"><div class="eyebrow">출발 준비</div><p class="climb-rule">추락하면 한 스테이지 아래에서 다시 출발!<br>새 챕터에서는 새 발판의 규칙을 확인하세요.</p><p>6번째 발판에 친구들보다 먼저 도착하면 아이템을 받아요.<br>최대 3개 · 다음 구간에도 보관 · 새 도전에서는 초기화</p><div class="online-entry"><label>닉네임 <input id="nickname" maxlength="16" placeholder="구름손님" value="구름손님" autocomplete="nickname"></label><label class="mode-toggle"><input type="checkbox" id="online-mode" disabled> 온라인 순위 도전</label><small id="connection-status" role="status">온라인 도전 준비 중…</small></div><div id="stages" class="stage-picker"></div><button id="journey-options">${icon('finish_flag')}구간 선택 · 4칸씩 힌트 연습</button><div id="characters" class="character-picker"></div><div id="cast-profile" aria-live="polite"></div></div><div class="title-actions"><button id="start" class="primary">제가 먼저 갈게요 ↗</button><div class="lobby-links"><button id="story-open" class="text-button">${icon('wish')}이야기</button><button id="leaderboard-open" class="text-button" aria-label="순위표 · 스코어보드 보기">${icon('record')}순위표</button><button id="endings-open" class="text-button"></button></div><p id="save-warning" class="save-warning"></p></div></section></div>
+<div class="veil" id="result" hidden><section class="panel" aria-labelledby="result-title"><div id="result-art" class="result-art"></div><div class="eyebrow" id="result-eyebrow"></div><h2 id="result-title"></h2><p id="result-text"></p><div id="result-stars" hidden></div><div class="stamp" id="stamp"></div><button id="result-achievements" hidden></button><button id="result-ending" hidden></button><p id="retry-tip" hidden></p><button id="retry" class="primary">한 번 더 건너기 ↗</button><button id="guide-retry" hidden>4칸씩 힌트로 다시 도전</button><button id="next" class="secondary" hidden>다음 스테이지</button><button id="normal-next" hidden></button><div id="retry-tools" hidden><button id="result-help" aria-haspopup="dialog">${icon('info')} 건너는 법</button><label><input type="checkbox" id="quick-return"> 구조 연출 짧게</label></div><button id="replay-stage" class="text-button" hidden>이 스테이지 다시 도전</button><button id="unlock-show" aria-controls="unlock-panel" class="text-button" hidden>참가자 해금 보기</button><div id="unlock-panel" hidden></div><p id="online-result" role="status"></p><button id="network-retry" class="secondary" hidden>기록 전송 다시 시도</button><button id="result-leaderboard" class="text-button">${icon('record')}스코어보드 보기</button><br><button id="home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
+<div class="veil" id="paused" hidden><section class="panel"><div class="eyebrow">TAKE YOUR TIME</div>${artImage('staff/guide','pause-guide')}<h2>잠깐, 숨 고르기</h2><p>다리도 시간도 기다리고 있어요.</p><div id="pause-goals"></div><button id="resume" class="primary">${icon('play')}다시 건너기</button><button id="pause-help" aria-haspopup="dialog">${icon('info')} 발판 · 아이템 · 조작</button><button id="pause-home" class="text-button">${icon('home')}정거장으로 돌아가기</button></section></div>
 <dialog id="journey" aria-labelledby="journey-title"></dialog>
+<dialog id="learn" aria-labelledby="class-title"></dialog>
 <dialog id="story" aria-labelledby="story-title"></dialog>
 <dialog id="ending-album" aria-labelledby="album-title"></dialog>
-<dialog id="leaderboard" aria-label="구름 위 스코어보드"><div class="dialog-head"><h2>구름 위 스코어보드</h2><button id="leaderboard-close" class="icon-button" aria-label="스코어보드 닫기">${icon('close')}</button></div>${recordsPanel}</dialog><dialog id="settings"><form method="dialog"><div class="dialog-head"><h2>구름 정거장 설정</h2><button class="icon-button" aria-label="설정 닫기">${icon('close')}</button></div><p>편안하게 건너갈 준비를 해요.</p><label><span class="label-title">${icon('music')}배경 음악</span> <input type="checkbox" id="music"></label><label><span class="label-title">${icon('sound')}효과음</span> <input type="checkbox" id="sound"></label><label><span class="label-title">${icon('vibration')}진동</span> <input type="checkbox" id="vibration"></label><label><span class="label-title">${icon('reduce_motion')}움직임 줄이기</span> <input type="checkbox" id="reducedMotion"></label><label><span class="label-title">${icon('wish')}배경 테마</span><select id="theme-select" aria-label="배경 테마"><option value="auto">높이에 따라 바꾸기</option>${THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label><p id="theme-status" role="status"></p><p id="audio-status" role="status"></p><small>음량은 기기에서 조절해 주세요.<br>진동은 지원하는 기기에서만 작동합니다.<br>기기의 움직임 줄이기 설정도 함께 따릅니다.</small><p class="privacy-link"><a href="https://github.com/carzero/after-you/blob/handoff/v0.4/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">개인정보처리방침</a> · v${document.querySelector('meta[name="application-version"]').content}</p><button class="primary">설정 완료</button></form></dialog>`;
+<dialog id="leaderboard" aria-label="구름 위 스코어보드"><div class="dialog-head"><h2>구름 위 스코어보드</h2><button id="leaderboard-close" class="icon-button" aria-label="스코어보드 닫기">${icon('close')}</button></div>${recordsPanel}</dialog><dialog id="settings"><form method="dialog"><div class="dialog-head"><h2>구름 정거장 설정</h2><button class="icon-button" aria-label="설정 닫기">${icon('close')}</button></div><p>편안하게 건너갈 준비를 해요.</p><label><span class="label-title">${icon('music')}배경 음악</span> <input type="checkbox" id="music"></label><label><span class="label-title">${icon('sound')}효과음</span> <input type="checkbox" id="sound"></label><label><span class="label-title">${icon('vibration')}진동</span> <input type="checkbox" id="vibration"></label><label><span class="label-title">${icon('reduce_motion')}움직임 줄이기</span> <input type="checkbox" id="reducedMotion"></label><label><span class="label-title">${icon('retry')}구조 연출 짧게</span> <input type="checkbox" id="shortRescue"></label><label><span class="label-title">${icon('wish')}배경 테마</span><select id="theme-select" aria-label="배경 테마"><option value="auto">높이에 따라 바꾸기</option>${THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label><p id="theme-status" role="status"></p><p id="audio-status" role="status"></p><small>음량은 기기에서 조절해 주세요.<br>진동은 지원하는 기기에서만 작동합니다.<br>기기의 움직임 줄이기 설정도 함께 따릅니다.</small><p class="privacy-link"><a href="https://github.com/carzero/after-you/blob/handoff/v0.4/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">개인정보처리방침</a> · v${document.querySelector('meta[name="application-version"]').content}</p><button class="primary">설정 완료</button></form></dialog>`;
 const favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.type = 'image/webp'; favicon.href = artUrl('branding/app_icon'); document.head.append(favicon);
 function persist() { saveFailed = !storeSave(storage, save); $('save-warning').textContent = saveFailed ? '진행 상황을 저장하지 못했어요. 이번 방문 중에는 계속 플레이할 수 있어요.' : ''; }
 const endings = bindEndings({save, persist, audio, syncPause, busy: () => starting});
-const story = bindStory({save, persist, audio, syncPause, busy: () => starting});
-const journey = bindJourney({save, audio, syncPause, busy:() => starting,
-  startPractice(target,guided) {
-    modeChosen = true;
-    $('online-mode').checked = false;
-    stage = target;
-    pickers();
-    showMode();
-    start(false,guided);
-  }
-});
+function beginPractice(target, guided) {
+  if (starting) return;
+  modeChosen = true;
+  $('online-mode').checked = false;
+  stage = target;
+  pickers();
+  showMode();
+  start(false,guided);
+}
+const offerLesson = bindLesson({save, persist, audio, selected:() => selected, reduced:() => reducedMotion, beginPractice, busy:() => starting});
+const story = bindStory({save, persist, audio, syncPause, busy:() => starting, offerLesson});
+const journey = bindJourney({save, audio, syncPause, busy:() => starting, startPractice:beginPractice});
+$('practice-again').onclick = () => {
+  if (starting || !save.practice) return;
+  const ticket = save.practice;
+  selected = ticket.character;
+  beginPractice(ticket.stage, ticket.guided);
+};
 function pickers() {
+  const ticket = save.practice;
+  $('practice-again').hidden = !ticket;
+  $('safety').hidden = Boolean(ticket);
+  if (ticket) {
+    $('practice-again').innerHTML = `${icon('retry')} ${ticket.stage+1}구간 ${ticket.guided ? '힌트' : '일반'} 연습 · ${names[ticket.character]}`;
+    $('practice-again').title = '최근 연습 설정으로 새 길에서 출발해요. 아이템은 초기화돼요.';
+  }
   $('stages').innerHTML = STAGES.map((s, i) => `<button data-stage="${i}" class="${stage === i ? 'selected' : ''}" ${i > save.unlockedStage ? 'disabled' : ''}>${i > save.unlockedStage ? icon('lock')+'잠김' : `0${i + 1}`}<small>${s.rows}걸음</small></button>`).join('');
   const highest = highestPracticeStage(save);
   if (stage >= STAGES.length && stage !== highest && stage <= lastStop(save)) {
@@ -187,6 +204,10 @@ async function start(continuing = false, guided = false) {
     game = new Game({stage, character:selected, random, legacyNpcs:Boolean(onlineRun && !onlineNext.character),
       crossing:!onlineRun || onlineNext.crossing === CROSSING_VERSION, items:onlineRun?onlineNext.items:continuing?game?.itemState():undefined}); itemToast=null;
     trip = new Trip(game, guided && !onlineRun);
+    if (!onlineRun) {
+      save.practice = practiceTicket(save,{stage,character:selected,guided:trip.guided});
+      persist();
+    }
     $('pause-goals').textContent = trip.summary;
     $('pause-goals').insertAdjacentHTML('beforeend', ruleGuide(game.bridge));
     displayedPhase=null;warnedTimer=false;lastReaction=-Infinity; resultHandled = false; userPaused = false; lastTime = undefined;
@@ -204,12 +225,17 @@ async function start(continuing = false, guided = false) {
   }
 }
 $('start').onclick = () => start();
-function continueClimb() { stage = returnStage; start(true, trip.guided); }
-$('retry').onclick = $('next').onclick = continueClimb;
-$('guide-retry').onclick = () => {
-  if (onlineRun || $('guide-retry').hidden) return;
+function continueClimb(guided) {
+  if (starting || $('result').hidden || checkpointBusy) return;
   stage = returnStage;
-  start(true,true);
+  start(true,guided);
+}
+$('retry').onclick = $('next').onclick = () => continueClimb(trip.guided);
+$('guide-retry').onclick = () => {
+  if (!onlineRun && !$('guide-retry').hidden) continueClimb(true);
+};
+$('normal-next').onclick = () => {
+  if (!onlineRun && !$('normal-next').hidden) continueClimb(false);
 };
 function home() {
   if (stage > lastStop(save) && stage !== highestPracticeStage(save)) stage = 0;
@@ -236,7 +262,26 @@ $('item-slots').onclick=e=>{const button=e.target.closest('[data-item-slot]');if
 function move(side) { if (game?.move(side)) { trip.onMove(game); artNotice = ''; roundMoves.push({at:game.clock,side}); render(); } }
 $('left').onclick = () => move(0); $('right').onclick = () => move(1);
 $('skip-rescue').onclick = () => { if(sessionFalls>=2&&!game?.paused&&(rescuePresentation.skip()||game?.skipRescue()))render(); };
-document.addEventListener('keydown', e => { if (e.repeat || $('settings').open || $('leaderboard').open || $('ending-album').open || $('story').open || $('journey').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? 0 : 1); } });
+document.addEventListener('keydown', e => {
+  if (!game || starting || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented ||
+      document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const key = e.key.toLowerCase();
+  if (!$('result').hidden) {
+    if (key === 'r' && !$('retry').hidden) $('retry').click();
+    return;
+  }
+  if (key === 'escape' || key === 'p') {
+    e.preventDefault();
+    $(userPaused ? 'resume' : 'pause').click();
+  } else if (!game.paused) {
+    if (key === 'arrowleft' || key === 'arrowright') {
+      e.preventDefault();
+      move(key === 'arrowleft' ? 0 : 1);
+    } else if (/^[123]$/.test(key)) {
+      document.querySelector(`[data-item-slot="${Number(key)-1}"]`)?.click();
+    }
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game && (!game.result||rescuePresentation.holding)) { userPaused = true; $('paused').hidden = false; }
   lastTime = undefined; syncPause();
@@ -253,7 +298,13 @@ for (const key of Object.keys(save.settings)) {
     }
   };
 }
+$('quick-return').onchange = () => {
+  $('shortRescue').checked = $('quick-return').checked;
+  $('shortRescue').onchange();
+  $('retry').focus({preventScroll:true});
+};
 function applySettings() {
+  $('quick-return').checked = save.settings.shortRescue;
   reducedMotion = save.settings.reducedMotion || motionPreference.matches;
   document.body.classList.toggle('reduced-motion', reducedMotion);
   if (game) render();
@@ -267,10 +318,16 @@ function result() {
   const milestone = success && chapterClear(stage);
   const previous = trip.stop ? progress(save,game.stage) : [];
   if (success) recordWin(save,game.stage,game.activeTime,game.player.id,trip);
-  peak = Math.max(peak, heightReached(game)); save.bestHeight = Math.max(save.bestHeight, peak); persist();
+  peak = Math.max(peak, heightReached(game)); save.bestHeight = Math.max(save.bestHeight, peak);
+  returnStage = restartStage(stage, game.result);
+  if (!onlineRun) save.practice = practiceTicket(save,{stage:returnStage, character:selected, guided:trip.guided});
+  persist();
   endings.result(success ? game.player.id : null);
   journey.result(trip,success,previous);
-  returnStage = restartStage(stage, game.result);
+  $('retry-tip').hidden = $('retry-tools').hidden = success;
+  $('retry-tip').textContent = retryTip(game);
+  $('normal-next').hidden = !trip.guided || !chapterAt(returnStage);
+  $('normal-next').textContent = `${returnStage + 1}구간은 일반 연습으로`;
   $('result-art').innerHTML = success ? characterArt(selected, 'finished') : game.result === 'fall' ? recoveryArt(selected, true) : characterArt(selected, 'idle');
   const profile = CAST[game.player.id];
   $('result-eyebrow').dataset.cast = game.player.id;
@@ -325,7 +382,7 @@ function openRankings() {
   showRecords(game ? Boolean(onlineRun) : $('online-mode').checked);
   syncPause();
 }
-document.addEventListener('click',e=>{if(game?.result||game?.paused||$('ending-album').open||$('story').open||$('journey').open||e.target.closest('#story,#journey,#characters'))return;if(e.target.closest('button')&&!e.target.closest('#left,#right,#start,#retry,#next'))audio.event('ui_click');});
+document.addEventListener('click',e=>{if(game?.result||game?.paused||$('ending-album').open||$('story').open||$('journey').open||e.target.closest('#story,#journey,#characters,#learn'))return;if(e.target.closest('button')&&!e.target.closest('#left,#right,#start,#retry,#next'))audio.event('ui_click');});
 $('leaderboard-open').onclick = $('result-leaderboard').onclick = openRankings;
 $('leaderboard-close').onclick = () => $('leaderboard').close();
 $('leaderboard').onclose = () => { lastTime = undefined; syncPause(); };
@@ -495,7 +552,7 @@ function render() {
   const chapter = chapterAt(g.stage);
   $('chapter-label').textContent = (trip.guided ? '힌트 연습 · ' : '') + `${chapter ? chapter.title : '무한 도전'} · 최고 ${peak}층`;
   $('progress').textContent = `${Math.max(0, Math.min(g.config.rows, player.row + 1))} / ${g.config.rows}`;
-  const message = artNotice || (g.paused ? '잠시 쉬어가는 중이에요.' : holdingRescue ? '구름이 받아줬어요! 잠깐 숨을 고르는 중이에요.' : g.phase === 'hint' ? `반짝이는 길을 기억하세요 · ${Math.max(1, Math.ceil((g.config.hint - g.clock) / 1000))}` : g.phase === 'rescuing' ? (player.until - g.clock > 800 ? '엇, 발판이 갈라졌어요!' : '구름 회수반 출동!') : g.phase === 'result' ? '오늘도 양보해 주셔서 감사합니다.' : player.state === 'jump' ? '한 걸음, 조심조심.' : '왼쪽일까요, 오른쪽일까요?');
+  const message = artNotice || (g.paused ? '잠시 쉬어가는 중이에요.' : holdingRescue ? '구름이 받아줬어요! 잠깐 숨을 고르는 중이에요.' : g.phase === 'hint' ? `반짝이는 길을 기억하세요 · ${Math.max(1, Math.ceil((g.config.hint - g.clock) / 1000))}` : g.phase === 'rescuing' ? (player.until - g.clock > 800 ? '엇, 발판이 갈라졌어요!' : '구름 회수반 출동!') : g.phase === 'result' ? '오늘도 양보해 주셔서 감사합니다.' : player.state === 'jump' ? '한 걸음, 조심조심.' : nextStepTip(g) || '왼쪽일까요, 오른쪽일까요?');
   paintNotice($('crossing-status'),g.paused || artNotice ? null : notice(g,signal),message);
   $('left').disabled = $('right').disabled = g.paused || g.phase !== 'playing' || player.state !== 'idle' || !!g.itemEffect;
   if (g.phase === 'result' && !resultHandled && !holdingRescue) audio.stop();
@@ -512,6 +569,8 @@ function render() {
 function frame(time) {
   if (game) {
     if (lastTime !== undefined) {const delta=time-lastTime;rescuePresentation.advance(delta,game.paused);game.advance(rescueGameDelta(game,delta));}
+    if (save.settings.shortRescue && !game.paused && game.phase === 'rescuing' &&
+        game.clock >= game.player.until - FALL_MS + 600) game.skipRescue();
     lastTime = time;
     if (!game.paused && ['hint','playing'].includes(game.phase)) audio.music(game.activeTime,activeTheme);
     render();
