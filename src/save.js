@@ -1,9 +1,10 @@
 import { floorsBefore, stageConfig } from './progression.js';
+import { readMissions } from './journey.js';
 import { readStories } from './story.js';
 import { endingProgress, stampWin } from './endings.js';
 
 export const SAVE_KEY = 'after-you.save.v1';
-export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
+export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], missions: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
 export function loadSave(storage) {
   try {
     const raw = JSON.parse(storage.getItem(SAVE_KEY));
@@ -11,6 +12,7 @@ export function loadSave(storage) {
     const save = defaults();
     Object.assign(save, endingProgress(raw));
     save.seenStories = readStories(raw.seenStories);
+    save.missions = readMissions(raw.missions);
     save.unlockedStage = Number.isInteger(raw.unlockedStage) ? Math.max(0, Math.min(2, raw.unlockedStage)) : 0;
     save.chapterComplete = raw.chapterComplete === true;
     save.theme = ['auto','ch01','ch02','ch03','ch04','ch05'].includes(raw.theme) ? raw.theme : 'auto';
@@ -28,10 +30,16 @@ export function loadSave(storage) {
 export function storeSave(storage, save) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch { return false; }
 }
-export function recordWin(save, stage, ms, character) {
+export function recordWin(save, stage, ms, character, trip) {
   stampWin(save, character, stage);
   save.unlockedStage = Math.max(save.unlockedStage, Math.min(2, stage + 1));
   if (stage === 2) save.chapterComplete = true;
+  // Assisted practice opens the next stop and earns stamps, but never replaces a timed run.
+  if (trip?.guided) return;
+  if (trip?.goalMet && trip.stop.stage === stage && !save.missions.includes(stage)) {
+    save.missions.push(stage);
+    save.missions.sort((a,b) => a-b);
+  }
   save.best[stage] = Math.min(save.best[stage] ?? Infinity, ms);
 }
 

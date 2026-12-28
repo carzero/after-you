@@ -16,6 +16,10 @@ try {
   await page.clock.install();
   await page.evaluate(() => { Math.random = () => 0; });
   await page.setContent(html);
+  await page.locator('#journey-open').click();
+  assert.equal(await page.locator('[data-stop]:disabled').count(), 4);
+  await page.locator('#journey-art img').evaluate(img => img.decode());
+  await page.locator('#journey-close').click();
   await page.locator('#endings-open').click();
   assert.equal(await page.locator('[data-ending]:disabled').count(), 4);
   await page.locator('#album-close').click();
