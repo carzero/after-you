@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.12.0 · 황금빛 초대장과 다섯 챕터
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [오프닝 화면](AFTER_YOU_Story_v0.12.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+첫 출발 때 **황금빛 초대장**이 도착합니다. 1·6·11·16·21구간에서 새 챕터에 들어가며, 25구간을 넘기면 무한 도전이 이어집니다. 장면을 읽는 동안 힌트와 제한 시간은 줄어들지 않습니다. **건너뛰기**를 눌러 바로 출발해도 타이틀의 **이야기**에서 열린 장면을 다시 볼 수 있습니다.
+
+- **오프라인 연습** · [게임 실행 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.12.0.zip) 압축을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.12.0.html)도 사용할 수 있습니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.12.0.zip) · [Node 서버](AFTER_YOU_Server_v0.12.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.12.0.zip)
+- **Windows x64 제출 후보 1.0.6.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.6.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.6.0_x64.msix) · [패키지 검증](AFTER_YOU_Store_1.0.6.0_VERIFIED.json). 미서명 패키지이며 Windows 실기기 실행과 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.12.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.11.0 · 네 친구의 엔딩 수첩
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [엔딩 수첩 화면](AFTER_YOU_Album_v0.11.0.png) · [변경 내역](../docs/HANDOFF.md)

@@ -1,0 +1,14 @@
+{
+  "file": "downloads/AFTER_YOU_Store_1.0.6.0_x64.msix",
+  "bytes": 10557036,
+  "sha256": "76d1bd93a26e4c5425f59f59ca013a62ff35f162884761f76027329f240ec5a9",
+  "verified_files": 306,
+  "package": {
+    "Name": "Carzero.44873CDC3E8F",
+    "Publisher": "CN=99365CE3-28E4-4942-9E0A-91393500C01C",
+    "Version": "1.0.6.0",
+    "ProcessorArchitecture": "x64"
+  },
+  "family": "Carzero.44873CDC3E8F_28zrs787qra7r",
+  "signed": false
+}
