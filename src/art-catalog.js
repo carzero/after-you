@@ -465,6 +465,10 @@ export const catalog = {
       1774,
       887
     ],
+    "chapters/ch01/entry": [
+      941,
+      1672
+    ],
     "chapters/ch02/sky": [
       941,
       1672
@@ -524,6 +528,10 @@ export const catalog = {
     "chapters/ch02/collapse": [
       1254,
       1254
+    ],
+    "chapters/ch02/entry": [
+      941,
+      1672
     ],
     "chapters/ch03/sky": [
       941,
@@ -585,6 +593,10 @@ export const catalog = {
       1254,
       1254
     ],
+    "chapters/ch03/entry": [
+      941,
+      1672
+    ],
     "chapters/ch04/sky": [
       941,
       1672
@@ -625,6 +637,10 @@ export const catalog = {
       1254,
       1254
     ],
+    "chapters/ch04/entry": [
+      941,
+      1672
+    ],
     "chapters/ch05/sky": [
       941,
       1672
@@ -664,6 +680,10 @@ export const catalog = {
     "chapters/ch05/collapse": [
       1536,
       1024
+    ],
+    "chapters/ch05/entry": [
+      941,
+      1672
     ]
   }
 };

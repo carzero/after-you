@@ -1,14 +1,16 @@
 import { floorsBefore, stageConfig } from './progression.js';
+import { readStories } from './story.js';
 import { endingProgress, stampWin } from './endings.js';
 
 export const SAVE_KEY = 'after-you.save.v1';
-export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
+export const defaults = () => ({ version: 1, unlockedStage: 0, chapterComplete: false, bestHeight: 0, theme: 'auto', best: {}, seenStories: [], ...endingProgress(), settings: { music: true, sound: true, vibration: false, reducedMotion: false } });
 export function loadSave(storage) {
   try {
     const raw = JSON.parse(storage.getItem(SAVE_KEY));
     if (!raw || raw.version !== 1) return defaults();
     const save = defaults();
     Object.assign(save, endingProgress(raw));
+    save.seenStories = readStories(raw.seenStories);
     save.unlockedStage = Number.isInteger(raw.unlockedStage) ? Math.max(0, Math.min(2, raw.unlockedStage)) : 0;
     save.chapterComplete = raw.chapterComplete === true;
     save.theme = ['auto','ch01','ch02','ch03','ch04','ch05'].includes(raw.theme) ? raw.theme : 'auto';

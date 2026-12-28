@@ -1,9 +1,10 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 async function ready(page){
   await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
   await page.addInitScript(()=>{Math.random=()=>0;});
   await page.clock.install({time:new Date('2026-11-21T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-21T00:00:01Z'));await page.goto('/');
-  await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+  await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
 }
 test('five layered themes preserve hidden tile art and settings restore at 320px',async({page})=>{
   await page.setViewportSize({width:320,height:568});const requested=[];page.on('request',r=>{if(r.resourceType()==='image'&&r.url().includes('.webp'))requested.push(r.url());});await ready(page);
@@ -32,7 +33,7 @@ test('corrected sprites and single composite parcel replace superseded artwork',
   await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
   await page.addInitScript(()=>{localStorage.setItem('after-you.save.v1',JSON.stringify({version:1,chapterComplete:true}));Math.random=()=>0;});
   await page.clock.install({time:new Date('2026-11-21T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-21T00:00:01Z'));await page.goto('/');
-  await page.locator('button[data-character="duck"]').click();await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();await page.clock.runFor(2700);
+  await page.locator('button[data-character="duck"]').click();await startGame(page);await expect(page.locator('#lobby')).toBeHidden();await page.clock.runFor(2700);
   await page.locator('#right').click();await expect(page.locator('.actor.player image')).toHaveAttribute('href',/poses-20261124\/duck\/jump.webp/);
   await page.clock.runFor(4400);await expect(page.locator('#result-art .parcel-art')).toHaveCount(1);await expect(page.locator('#result-art .recovery-person')).toHaveCount(0);
   await page.screenshot({path:'test-results/integration-parcel.png'});

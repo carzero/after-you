@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import { test, expect } from '@playwright/test';
 import { launchOptions, monitorTitleAudio, expectTitle } from './audio-monitor.js';
 
@@ -23,7 +24,7 @@ test('the first screen plays without input and switches cleanly between menus an
   expect(await page.evaluate(() => window.loops())).toEqual([]);
   await page.click('#leaderboard-close');
   await expectTitle(page);
-  await page.click('#start');
+  await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.loops())).toEqual([34]);
   await page.click('#pause');
@@ -53,7 +54,7 @@ test('a delayed title track never holds up or replaces chapter music', async ({p
   const pending = page.waitForRequest(track);
   await page.goto('/');
   await pending;
-  await page.click('#start');
+  await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   const loaded = page.waitForResponse(track);
   release();

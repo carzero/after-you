@@ -1,10 +1,11 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 for(const id of ['duck','rabbit'])test(`${id}: aspect-correct art, VFX, rescue and retry on a 320px phone`,async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.route('**/api/**',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'}));
   await page.addInitScript(()=>{localStorage.setItem('after-you.save.v1',JSON.stringify({version:1,chapterComplete:true}));Math.random=()=>0;});
   await page.clock.install({time:new Date('2026-11-18T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));await page.goto('/');
-  await page.locator(`button[data-character="${id}"]`).click();await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+  await page.locator(`button[data-character="${id}"]`).click();await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
   await page.clock.runFor(2700);
   const player=page.locator('.actor.player');await expect(player.locator('svg')).toHaveAttribute('data-art-character',id);
   const ratio=await player.locator('image').evaluate(el=>+el.getAttribute('width')/+el.getAttribute('height'));

@@ -1,8 +1,9 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 test('idle breathing and blinking freeze on pause; reduced motion and jumps take priority',async({page})=>{
  await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
  await page.addInitScript(()=>{Math.random=()=>0});
- await page.clock.install({time:new Date('2026-11-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-24T00:00:01Z'));await page.goto('/');await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+ await page.clock.install({time:new Date('2026-11-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-24T00:00:01Z'));await page.goto('/');await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
  const sprite=page.locator('.actor.player .character-art');await expect(sprite).toHaveAttribute('data-idle-motion','true');
  const initial=await sprite.locator('g').getAttribute('transform');await page.clock.runFor(900);expect(await sprite.locator('g').getAttribute('transform')).not.toBe(initial);
  await page.locator('#settings-open').click();const frozen=await sprite.locator('g').getAttribute('transform');await page.clock.runFor(5000);expect(await sprite.locator('g').getAttribute('transform')).toBe(frozen);

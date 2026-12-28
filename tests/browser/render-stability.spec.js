@@ -1,9 +1,10 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 test('sprites remain mounted during idle, breathing, blinking, jump and descent',async({page})=>{
  await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
  await page.addInitScript(()=>{Math.random=()=>0});
  await page.clock.install({time:new Date('2026-11-26T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-26T00:00:01Z'));await page.goto('/');
- await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+ await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
  await page.evaluate(()=>{
   const actor=document.querySelector('.actor.player');window.__stableSprite={actor,svg:actor.querySelector('svg'),image:actor.querySelector('image'),removed:0};
   window.__spriteObserver=new MutationObserver(records=>{for(const r of records)for(const n of r.removedNodes)if(n===window.__stableSprite.actor||n.contains?.(window.__stableSprite.image))window.__stableSprite.removed++});

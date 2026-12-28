@@ -24,6 +24,8 @@ try {
   assert(await page.locator('#personal-empty').isVisible());
   await page.locator('#leaderboard-close').click();
   await page.locator('#start').click();
+  assert(await page.locator('#story[data-scene="opening"]').isVisible());
+  await page.click('#story-skip');
   await page.locator('#lobby').waitFor({ state: 'hidden' });
   await page.clock.runFor(2700);
   await page.locator('#left').click();

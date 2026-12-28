@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import { test, expect } from '@playwright/test';
 
 test('practice history retains high stages and stays separate from delayed online replies', async ({page}) => {
@@ -40,7 +41,7 @@ test('practice history retains high stages and stays separate from delayed onlin
   await expect(page.locator('#rankings li')).toContainText('친구');
   await page.locator('#leaderboard-close').click();
   await page.locator('[data-stage="6"]').click();
-  await page.locator('#start').click();
+  await startGame(page);
   await expect(page.locator('#stage-label')).toContainText('07');
   await expect(page.locator('#hint-map span')).toHaveCount(20);
   const arrows = await page.locator('#hint-map span').evaluateAll(spans =>
@@ -62,7 +63,7 @@ test('late health check cannot change a practice replay into a ranked run', asyn
   await page.clock.install({time:new Date('2026-11-27T00:00:00Z')});
   await page.clock.pauseAt(new Date('2026-11-27T00:00:01Z'));
   await page.goto('/');
-  await page.locator('#start').click();
+  await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   ready();
   await expect(page.locator('#online-mode')).toBeEnabled();
@@ -94,7 +95,7 @@ test('a late-stage practice selection cannot skip online stages or send local re
   await page.locator('#online-mode').check();
   await expect(page.locator('#stages')).toBeHidden();
   await page.locator('#nickname').fill('  ');
-  await page.locator('#start').click();
+  await startGame(page);
   await expect(page.locator('#stage-label')).toContainText('01');
   await expect(page.locator('#progress')).toHaveText('0 / 8');
   expect(payload).toEqual({name:'구름손님'});

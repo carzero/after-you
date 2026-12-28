@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import { test, expect } from '@playwright/test';
 
 test('mobile game: hint, guarded movement, pause, fall, retry and settings persist', async ({ page }) => {
@@ -7,7 +8,7 @@ test('mobile game: hint, guarded movement, pause, fall, retry and settings persi
   await page.goto('/');
   await expect(page.locator('#lobby-title')).toBeVisible();
   await expect(page.locator('[data-stage="1"]')).toBeDisabled();
-  await page.getByRole('button', {name:'제가 먼저 갈게요 ↗'}).click();
+  await startGame(page, page.getByRole('button', {name:'제가 먼저 갈게요 ↗'}));
   await expect(page.locator('.tile.hint')).toHaveCount(4);
   await expect(page.locator('#hint-map span')).toHaveCount(8);
   await expect(page.locator('#left')).toBeDisabled();
@@ -30,7 +31,7 @@ test('mobile game: hint, guarded movement, pause, fall, retry and settings persi
 test('clear all stages, unlock characters, reload and mobile layout without scrolling', async ({ page }) => {
   test.setTimeout(60000); // Three real-time rounds include hints and 30 landing animations.
   await page.setViewportSize({width:320,height:568});await page.addInitScript(()=>{Math.random=()=>0;});await page.goto('/');
-  await page.locator('#start').click();await expect(page.locator('#left')).toBeEnabled({timeout:5000});
+  await startGame(page);await expect(page.locator('#left')).toBeEnabled({timeout:5000});
   for(let i=0;i<8;i++){await page.locator('#left').click(); if(i<7) await expect(page.locator('#left')).toBeEnabled();}
   await expect(page.locator('#result-title')).toHaveText('무사히 도착했어요');
   for (const count of [10,12]) {
@@ -39,7 +40,7 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
     for(let i=0;i<count;i++){await page.locator('#left').click();if(i<count-1)await expect(page.locator('#left')).toBeEnabled();}
     await expect(page.locator('#result')).toBeVisible();
   }
-  await expect(page.locator('#result-title')).toHaveText('구름 정거장 완료!');
+  await expect(page.locator('#result-title')).toHaveText('참가자 전원 해금!');
   await page.locator('#unlock-show').click();await expect(page.locator('#unlock-panel>div')).toHaveCount(4);
   await expect(page.locator('#result-ending')).toContainText('도장 3/5');
   await expect(page.locator('#unlock-panel')).toBeInViewport({ratio:1});
@@ -50,7 +51,7 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
   await expect(page.locator('#hint-map span')).toHaveCount(14);
   await page.reload();await expect(page.locator('[data-stage="1"]')).toBeEnabled();
   for (const id of ['potato','pigeon','duck','rabbit']) await expect(page.locator(`[data-character="${id}"]`)).toBeEnabled();
-  await page.locator('#start').click();
+  await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   const dimensions=await page.evaluate(()=>({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,control:document.querySelector('#right').getBoundingClientRect().bottom}));
   expect(dimensions.sw).toBeLessThanOrEqual(dimensions.w);expect(dimensions.sh).toBeLessThanOrEqual(dimensions.h);expect(dimensions.control).toBeLessThan(dimensions.h);
@@ -59,7 +60,7 @@ test('clear all stages, unlock characters, reload and mobile layout without scro
 });
 
 test('tab background policy pauses until explicit resume', async ({page})=>{
-  await page.goto('/');await page.locator('#start').click();
+  await page.goto('/');await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   await expect(page.locator('#left')).toBeEnabled({timeout:5000});
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});

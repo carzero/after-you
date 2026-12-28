@@ -1,6 +1,8 @@
 /* Station post office */
-.lobby-links{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;margin-top:3px}
-.lobby-links::after{content:'';height:14px;width:1px;background:#deceba;position:absolute;left:50%}
+.lobby-links{display:grid;grid-template-columns:1fr 1fr 1.45fr;align-items:center;position:relative;margin-top:3px}
+.lobby-links button+button{position:relative}
+.lobby-links button+button::before{content:'';height:14px;width:1px;background:#deceba;position:absolute;left:0}
+@media(max-width:340px){.lobby-links .text-button .ui-icon{margin-right:2px;width:12px}}
 .title-actions .lobby-links .text-button{display:flex;align-items:center;justify-content:center;font-size:12px;padding:0;color:#6f5848;white-space:nowrap}
 #endings-open{color:#873227;font-weight:700}
 #endings-open b{margin-left:5px;font-variant-numeric:tabular-nums}

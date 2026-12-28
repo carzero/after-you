@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import { test, expect } from '@playwright/test';
 import { launchOptions, monitorTitleAudio, expectTitle } from './audio-monitor.js';
 import { endingIds, ENDINGS } from '../../src/endings.js';
@@ -26,7 +27,7 @@ test('a fall grants nothing, the fifth crossing unlocks once and still allows th
   await seed(page, {chapterComplete:true,stamps:{duck:4,potato:2}});
   await page.goto('/');
   await page.click('[data-character="duck"]');
-  await page.click('#start');
+  await startGame(page);
   await expect(page.locator('#lobby')).toBeHidden();
   await page.clock.runFor(2800);
   await page.click('#right');

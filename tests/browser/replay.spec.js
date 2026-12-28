@@ -1,9 +1,10 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 async function ready(page) {
   await page.addInitScript(()=>{Math.random=()=>0;});
   await page.clock.install({time:new Date('2026-11-18T00:00:00Z')});
   await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));await page.goto('/');
-  await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+  await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
   await page.clock.runFor(2700);
 }
 test('second fall can skip once without unlocks; pause, retry and input remain consistent',async({page})=>{
@@ -33,7 +34,7 @@ test('system motion preference removes actual rotation and follows preference ch
   expect(await rotation()).toBe(0);
 });
 test('portrait and landscape keep game controls inside the viewport',async({page})=>{
-  await page.goto('/');await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+  await page.goto('/');await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
   for(const [width,height] of [[320,568],[375,667],[390,844],[568,320],[844,390]]) {
     await page.setViewportSize({width,height});
     const rect=await page.locator('#right').boundingBox();expect(rect.y+rect.height).toBeLessThanOrEqual(height);expect(rect.height).toBeGreaterThanOrEqual(44);

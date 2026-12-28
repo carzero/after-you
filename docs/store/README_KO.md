@@ -1,6 +1,6 @@
 # Microsoft Store 제출 · AFTER YOU
 
-제출 파일은 `AFTER_YOU_Store_1.0.5.0_x64.msix`입니다. `.msixupload`도 같은 MSIX를 포함하는 제출 컨테이너로 함께 제공합니다. 둘 중 하나만 Partner Center의 **제출 → 패키지**에 업로드하세요. 일반 게임 실행 ZIP을 올리는 것이 아닙니다.
+제출 파일은 `AFTER_YOU_Store_1.0.6.0_x64.msix`입니다. `.msixupload`도 같은 MSIX를 포함하는 제출 컨테이너로 함께 제공합니다. 둘 중 하나만 Partner Center의 **제출 → 패키지**에 업로드하세요. 일반 게임 실행 ZIP을 올리는 것이 아닙니다.
 
 ## 제품 연결
 
@@ -9,7 +9,7 @@
 - Package Identity Name: `Carzero.44873CDC3E8F`
 - Publisher: `CN=99365CE3-28E4-4942-9E0A-91393500C01C`
 - PublisherDisplayName: `카제로 Carzero`
-- Store 패키지 버전은 `1.0.5.0`이며 게임 콘텐츠는 `0.11.0`입니다.
+- Store 패키지 버전은 `1.0.6.0`이며 게임 콘텐츠는 `0.12.0`입니다.
 - 아키텍처: x64
 - 대상: Windows 10 2004 / 빌드 19041 이상, Windows 11
 
@@ -23,9 +23,9 @@ Windows 기본 .NET Framework 4.8을 사용합니다. Microsoft Edge WebView2 Ru
 
 ## 검증 범위
 
-1.0.5.0은 11월 27일 제출 후보 1.0.2.0의 x64 실행 파일과 WebView2 라이브러리를 그대로 사용합니다. 1.0.2.0의 SHA-256이 저장소 검증 기록과 같은지 먼저 확인했습니다. 게임 웹 파일과 버전 정보를 교체하고 Microsoft MSIX SDK의 `makemsix pack`으로 패키징했습니다. SDK 소스는 microsoft/msix-packaging 커밋 `25a65f5c`입니다.
+1.0.6.0은 11월 27일 제출 후보 1.0.2.0의 x64 실행 파일과 WebView2 라이브러리를 그대로 사용합니다. 1.0.2.0의 SHA-256이 저장소 검증 기록과 같은지 먼저 확인했습니다. 게임 웹 파일과 버전 정보를 교체하고 Microsoft MSIX SDK의 `makemsix pack`으로 패키징했습니다. SDK 소스는 microsoft/msix-packaging 커밋 `25a65f5c`입니다.
 
-패키지 아이덴티티와 한글 표시 이름, 파일별 블록 해시, CRC, 배포할 웹 파일 284개 및 업로드 컨테이너의 내용물을 검증했습니다. Windows에서 빌드한 파일은 저장소 루트에서 `python scripts/verify-msix.py build/store/AFTER_YOU_Store_1.0.5.0_x64.msix`로 검사할 수 있습니다.
+패키지 아이덴티티와 한글 표시 이름, 파일별 블록 해시, CRC, 배포할 웹 파일 289개 및 업로드 컨테이너의 내용물을 검증했습니다. Windows에서 빌드한 파일은 저장소 루트에서 `python scripts/verify-msix.py build/store/AFTER_YOU_Store_1.0.6.0_x64.msix`로 검사할 수 있습니다.
 
 **Windows 설치와 실행, Windows App Certification Kit(WACK)는 이 Linux 환경에서 검증하지 못했습니다.** 이번 작업에는 스토어 제출이 포함되지 않습니다.
 
@@ -45,13 +45,13 @@ Windows 기본 .NET Framework 4.8을 사용합니다. Microsoft Edge WebView2 Ru
 
 루트 저장소에서는 `npm ci`, `npm run build` 후 `deploy/microsoft-store/BUILD_STORE.cmd`를 실행합니다. 소스 ZIP에는 이미 빌드된 `dist/`가 들어 있습니다.
 
-생성 위치: `build/store/AFTER_YOU_Store_1.0.5.0_x64.msix`와 `.msixupload`
+생성 위치: `build/store/AFTER_YOU_Store_1.0.6.0_x64.msix`와 `.msixupload`
 
-다음 릴리스는 `identity.json`에서 Store 버전을 올려 주세요. 다음 버전 예시는 `1.0.6.0`입니다. Store의 네 번째 버전 숫자는 0으로 유지하세요. 새 게임 콘텐츠는 먼저 `dist/`를 갱신하고 `identity.json`의 `gameVersion`도 맞춰 주세요.
+다음 릴리스는 `identity.json`에서 Store 버전을 올려 주세요. 다음 버전 예시는 `1.0.7.0`입니다. Store의 네 번째 버전 숫자는 0으로 유지하세요. 새 게임 콘텐츠는 먼저 `dist/`를 갱신하고 `identity.json`의 `gameVersion`도 맞춰 주세요.
 
 ## 표시 이름 수정
 
-예약된 이름은 **먼저 가세요**입니다. Package/Properties/DisplayName과 Application/VisualElements/DisplayName을 모두 이 값과 정확히 일치시켰습니다. 영문 부제는 예약되지 않았으므로 패키지 표시 이름에는 넣지 않습니다. 1.0.5.0에도 이 이름을 유지했습니다.
+예약된 이름은 **먼저 가세요**입니다. Package/Properties/DisplayName과 Application/VisualElements/DisplayName을 모두 이 값과 정확히 일치시켰습니다. 영문 부제는 예약되지 않았으므로 패키지 표시 이름에는 넣지 않습니다. 1.0.6.0에도 이 이름을 유지했습니다.
 
 ## 개인정보처리방침 URL
 

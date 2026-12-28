@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 
 test('draft art is loaded, poses freeze with pause, rescue layers reset on retry', async({page})=>{
@@ -7,7 +8,7 @@ test('draft art is loaded, poses freeze with pause, rescue layers reset on retry
   await page.addInitScript(()=>{Math.random=()=>0;});
   await page.clock.install({time:new Date('2026-11-15T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-11-15T12:00:01Z'));await page.goto('/');
-  await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+  await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
   await page.clock.runFor(2700);await expect(page.locator('#left')).toBeEnabled();
   const player=page.locator('.actor.player');
   await expect(player.locator('[data-pose="idle"]')).toBeVisible();

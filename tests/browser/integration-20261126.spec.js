@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 async function ready(page){
  await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
@@ -8,7 +9,7 @@ async function ready(page){
   proto.createBufferSource=function(){const node=create.call(this),entry={node,active:false};window.__audioSources.push(entry);const start=node.start.bind(node),stop=node.stop.bind(node);node.start=(...a)=>{entry.active=true;return start(...a)};node.stop=(...a)=>{entry.active=false;return stop(...a)};node.addEventListener('ended',()=>entry.active=false);return node};
  });
  await page.clock.install({time:new Date('2026-11-26T00:00:00Z')});await page.clock.pauseAt(new Date('2026-11-26T00:00:01Z'));await page.goto('/');
- await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+ await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
 }
 test('real audio buffers loop once, stop on settings and use selected chapter',async({page})=>{
  await ready(page);await page.clock.runFor(40);
@@ -36,7 +37,7 @@ test('new title and dedicated edge clouds keep the center clear at 320px',async(
  await page.setViewportSize({width:320,height:568});await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));await page.goto('/');
  await expect(page.locator('#lobby-title')).toHaveText('먼저가세요.');await expect(page.locator('.title-bubble.first')).toHaveText('먼저 가시죠.');await expect(page.locator('.title-potato')).toHaveAttribute('src',/characters\/potato\/after_you/);
  const startBox=await page.locator('#start').boundingBox();expect(startBox.y+startBox.height).toBeLessThanOrEqual(568);
- await page.screenshot({path:'test-results/integrated-title-320.png'});await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+ await page.screenshot({path:'test-results/integrated-title-320.png'});await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
  for(const theme of ['ch04','ch05']){await page.locator('#settings-open').click();await page.locator('#theme-select').selectOption(theme);await expect(page.locator('#theme-select')).toBeEnabled();await page.getByRole('button',{name:'설정 완료'}).click();await expect(page.locator('.back_cloud_3')).toHaveCount(0);await expect(page.locator('.front_left')).toHaveAttribute('src',new RegExp(`clouds/${theme}/front_left`));
  const boxes=await page.evaluate(()=>{const a=document.querySelector('#scene').getBoundingClientRect(),l=document.querySelector('.front_left').getBoundingClientRect(),r=document.querySelector('.front_right').getBoundingClientRect();return{left:l.right-a.left,right:r.left-a.left,width:a.width,page:document.documentElement.scrollWidth,viewport:innerWidth}});
  expect(boxes.left).toBeLessThan(boxes.width*.27);expect(boxes.right).toBeGreaterThan(boxes.width*.85);expect(boxes.page).toBeLessThanOrEqual(boxes.viewport);

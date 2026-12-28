@@ -1,3 +1,4 @@
+import { startGame } from '../start.js';
 import {test,expect} from '@playwright/test';
 test('independent browsers submit server-validated records and see the same shared board',async({browser})=>{
   const one=await browser.newContext({viewport:{width:390,height:844}}),two=await browser.newContext({viewport:{width:390,height:844}});
@@ -7,7 +8,7 @@ test('independent browsers submit server-validated records and see the same shar
     async function win(page,name,interrupt=false){
       if(interrupt){let first=true;await page.route('**/checkpoint',async route=>{if(first){first=false;await route.fetch();await route.abort('failed');}else await route.continue();});}
       await page.goto(process.env.AFTER_YOU_TEST_URL||'http://127.0.0.1:8791');await expect(page.locator('#online-mode')).toBeEnabled();await expect(page.locator('#online-mode')).toBeChecked();
-      await page.locator('#nickname').fill(name);await page.locator('#start').click();await expect(page.locator('#lobby')).toBeHidden();
+      await page.locator('#nickname').fill(name);await startGame(page);await expect(page.locator('#lobby')).toBeHidden();
       const route=await page.locator('#hint-map span').allTextContents();expect(route.length).toBe(8);
       await expect(page.locator('#left')).toBeEnabled({timeout:5000});
       for(const [index,arrow] of route.entries()){const button=page.locator(arrow.includes('↖')?'#left':'#right');await button.click();
