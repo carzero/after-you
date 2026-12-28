@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.14.0 · 네 친구의 구름다리 도전
+
+[온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [네 참가자 플레이 영상 · 무음](AFTER_YOU_Cast_v0.14.0.mp4) · [왕관 오리의 추락 장면](AFTER_YOU_Cast_v0.14.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+**참가자 · 도전 설정**에서 친구를 고르면 한마디와 행동 습관이 보입니다. 감자는 마감이 다가오면 서두르고 비둘기는 옆 친구에게 길을 양보합니다. 오리는 한 번 물러섰다가 용기를 내고 토끼는 세 칸마다 몸을 풉니다. 직접 조작할 때는 누구나 0.42초에 한 칸을 건넙니다. **설정 → 움직임 줄이기**로 회전과 입자 효과를 끌 수 있습니다.
+
+- **오프라인 연습** · [게임 실행 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.14.0.zip) 압축을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.14.0.html)도 사용할 수 있습니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.14.0.zip) · [Node 서버](AFTER_YOU_Server_v0.14.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.14.0.zip)
+- **Windows x64 제출 후보 1.0.8.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.8.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.8.0_x64.msix) · [패키지 검증](AFTER_YOU_Store_1.0.8.0_VERIFIED.json). 미서명 패키지이며 Windows 실기기 실행과 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.14.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.13.0 · 25개 구간과 75개의 별
 
 [온라인 게임 시작](https://after-you.kaelsiem.workers.dev/) · [구간 지도](AFTER_YOU_Journey_v0.13.0.png) · [변경 내역](../docs/HANDOFF.md)
