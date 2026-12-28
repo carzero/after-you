@@ -1,3 +1,17 @@
+# 먼저 가세요 v0.17.0 · 네 칸 연습과 재도전
+
+[게임 시작](https://after-you.kaelsiem.workers.dev/) · [네 칸 연습 영상 · 무음](AFTER_YOU_Learn_v0.17.0.mp4) · [첫걸음 화면](AFTER_YOU_Learn_v0.17.0.png) · [변경 내역](../docs/HANDOFF.md)
+
+타이틀의 **첫걸음 연습**을 누르면 시간 제한 없이 화살표 읽기, 친구의 안전 표시 확인, 눈치 안경 사용을 연습할 수 있습니다. 네 칸을 마치면 이 버튼이 **건너는 법**으로 바뀝니다. 최근 연습 버튼은 참가자와 구간, 힌트 방식을 기억하고 새 길에서 빈 보관함으로 출발합니다.
+
+- **오프라인 연습** · [게임 ZIP](https://github.com/carzero/after-you/raw/refs/heads/handoff/v0.4/downloads/AFTER_YOU_Playtest_v0.17.0.zip)을 풀고 `AFTER_YOU.html`을 엽니다. [단일 HTML](AFTER_YOU_Playtest_v0.17.0.html)도 제공합니다.
+- **개발과 배포** · [소스 ZIP](AFTER_YOU_Source_v0.17.0.zip) · [Node 서버](AFTER_YOU_Server_v0.17.0.zip) · [Cloudflare](AFTER_YOU_Cloudflare_CMD_v0.17.0.zip)
+- **Windows x64 제출 후보 1.0.11.0** · [MSIXUPLOAD](AFTER_YOU_Store_1.0.11.0_x64.msixupload) · [MSIX](AFTER_YOU_Store_1.0.11.0_x64.msix) · [검증 기록](AFTER_YOU_Store_1.0.11.0_VERIFIED.json). 미서명 패키지입니다. 실제 Windows 설치와 WACK 검사는 남아 있습니다.
+
+[파일별 SHA-256](AFTER_YOU_v0.17.0_SHA256.txt)
+
+---
+
 # 먼저 가세요 v0.16.0 · 다섯 번째 편지
 
 [게임 시작](https://after-you.kaelsiem.workers.dev/) · [수집 미리보기 · 무음](AFTER_YOU_Post_v0.16.0.mp4) · [표지 보관함](AFTER_YOU_Post_v0.16.0.png) · [변경 내역](../docs/HANDOFF.md)
